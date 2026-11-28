@@ -405,7 +405,7 @@ struct QuotaLowNotice: View {
         .lineLimit(1)
         .padding(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
         .agyGlass(Capsule(), still: true)
-        .opacity(1 - Swift.min(0.7, abs(shift) / 260))
+        .opacity(1 - Swift.min(0.7, Double(abs(shift)) / 260))
         .offset(x: shift)
         .gesture(DragGesture(minimumDistance: 8).onChanged(follow).onEnded(release))
         .accessibilityAction(named: Text("Dismiss"), onDismiss)

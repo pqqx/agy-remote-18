@@ -69,21 +69,22 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         willPresent notification: UNNotification,
-        withCompletionHandler completionHandler: @escaping @Sendable (UNNotificationPresentationOptions) -> Void
+        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
     ) {
+        let done = PresentationBox(completionHandler)
         let info = notification.request.content.userInfo
         // Grants come as background pushes; one sent as an alert (an older relay) is taken in
         // here and not shown either.
         if let text = info["g"] as? String {
             Task { @MainActor in
                 Self.onGrant?(["g": text])
-                completionHandler([])
+                done.call([])
             }
             return
         }
         let sid = info["sessionId"] as? String
         Task { @MainActor in
-            completionHandler(sid != nil && sid == Self.visibleSessionId ? [] : [.banner, .sound, .list])
+            done.call(sid != nil && sid == Self.visibleSessionId ? [] : [.banner, .sound, .list])
         }
     }
 
@@ -120,6 +121,11 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
             done.call()
         }
     }
+}
+
+private struct PresentationBox: @unchecked Sendable {
+    let call: (UNNotificationPresentationOptions) -> Void
+    init(_ fn: @escaping (UNNotificationPresentationOptions) -> Void) { call = fn }
 }
 
 private struct CompletionBox: @unchecked Sendable {
