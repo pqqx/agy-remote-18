@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <script>
+  try {
+    var s = localStorage.getItem('color-scheme');
+    if (s === 'light' || s === 'dark') {
+      document.querySelector('meta[name="color-scheme"]').content = s;
+    }
+  } catch (e) {}
+  </script>
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="AGY Remote">
+  <title>AGY Remote</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <div id="auth-gate" class="auth-gate" hidden>
+    <div class="auth-backdrop"></div>
+    <div class="auth-card glass">
+      <div class="brand-mark-lg" aria-hidden="true">
+        <svg viewBox="0 0 1024 1024" width="44" height="44">
+          <defs>
+            <linearGradient id="agyBrandGrad" x1="230" y1="290" x2="800" y2="740" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#8F6BFF"/>
+              <stop offset="55%" stop-color="#38A8FA"/>
+              <stop offset="100%" stop-color="#1AD1B8"/>
+            </linearGradient>
+          </defs>
+          <path d="M262 318 L482 512 L262 706 M552 706 L772 706" fill="none" stroke="url(#agyBrandGrad)" stroke-width="104" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <h1>AGY Remote</h1>
+      <p class="auth-sub">Run <code>agy-connector web-url</code> on your computer and enter the access token.</p>
+      <form id="auth-form" class="auth-form">
+        <input id="auth-token-input" type="password" autocomplete="off" spellcheck="false" placeholder="Access token or URL" required>
+        <button type="submit" class="btn-prominent">Connect</button>
+      </form>
+      <p id="auth-error" class="auth-error" hidden></p>
+    </div>
+  </div>
+
+  <div id="app-shell" class="app-shell">
+    <div id="drawer" class="Drawer" popover="manual" role="dialog" aria-label="Navigation sidebar">
+      <div class="Drawer-scroller">
+        <aside id="sidebar-sheet" class="Drawer-sheet">
+          <div class="sidebar-top" id="sidebar-top">
+            <span class="sidebar-brand" id="sidebar-brand">AGY Remote</span>
+            <div class="sidebar-search-box glass-pill" id="sidebar-search-box" hidden>
+              <svg class="ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <input id="sidebar-query" type="search" placeholder="Search" autocomplete="off" spellcheck="false">
+              <button id="sidebar-query-clear" type="button" class="icon-mini" aria-label="Clear search" hidden>&times;</button>
+            </div>
+            <div class="sidebar-top-actions">
+              <button id="sidebar-search-btn" type="button" class="disc-btn glass-circle" aria-label="Search">
+                <svg class="ic" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              </button>
+              <button id="drawer-close" type="button" class="disc-btn glass-circle" aria-label="Close">
+                <svg class="ic" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="sidebar-scroll" id="sidebar-scroll">
+            <div class="sidebar-shortcuts" id="sidebar-shortcuts">
+              <button id="sb-new-chat" type="button" class="drawer-row">
+                <span class="row-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.5 3.5a2.1 2.1 0 0 1 3 3L12 16l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="row-label">New chat</span>
+                <span id="sb-current-folder" class="row-meta"></span>
+              </button>
+              <button id="sb-mode-btn" type="button" class="drawer-row">
+                <span class="row-ic" id="sb-mode-ic" aria-hidden="true"></span>
+                <span class="row-label" id="sb-mode-label">Default</span>
+              </button>
+              <button id="sb-model-btn" type="button" class="drawer-row">
+                <span class="row-ic" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3zM18.5 15l.9 2.6L22 18.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="row-label" id="sb-model-label">Model</span>
+              </button>
+            </div>
+
+            <div class="sidebar-section-header">
+              <span id="sb-list-title">Projects</span>
+              <div class="sidebar-section-controls">
+                <button id="sb-sort-btn" type="button" class="icon-btn-sm" aria-label="Sort projects" title="Sort & View">
+                  <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M7 4v16M7 4l-3 3M7 4l3 3M17 20V4M17 20l-3-3M17 20l3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+                <button id="sb-collapse-btn" type="button" class="icon-btn-sm" aria-label="Toggle projects">
+                  <svg class="chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <div id="sidebar-list" class="sidebar-list"></div>
+          </div>
+
+          <div class="sidebar-bottom">
+            <button id="sb-host-btn" type="button" class="host-pill">
+              <span class="computer-ring glass-circle" id="sb-computer-ring">
+                <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </span>
+              <span class="host-pill-text">
+                <span class="host-name" id="sb-host-name">Connecting…</span>
+                <span class="host-sub" id="sb-host-sub"></span>
+              </span>
+            </button>
+            <button id="sb-settings-btn" type="button" class="disc-btn-sm glass-circle" aria-label="Settings">
+              <svg viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+            </button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <main id="workspace-main" class="workspace-main">
+      <div id="aurora-backdrop" class="aurora-backdrop" aria-hidden="true"></div>
+      <div id="working-glow" class="working-glow" aria-hidden="true" hidden></div>
+
+      <div id="top-notices" class="top-notices" aria-live="polite"></div>
+
+      <header class="workspace-header">
+        <button id="drawer-open" type="button" class="header-disc glass-circle" aria-label="Open sidebar" aria-expanded="false" aria-controls="drawer">
+          <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
+        </button>
+
+        <button id="header-model-btn" type="button" class="model-title-btn" aria-label="Select model">
+          <span class="brand-word">Agy</span>
+          <span class="model-short" id="header-model-short"></span>
+          <svg class="model-chevron" viewBox="0 0 16 16" width="11" height="11" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="accent-dot" id="header-connected-dot" hidden></span>
+        </button>
+
+        <div class="header-spacer"></div>
+
+        <div id="header-trailing-empty" class="header-trailing-pair">
+          <button id="hdr-search-btn" type="button" class="header-disc glass-circle" aria-label="Search">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.9"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg>
+          </button>
+          <button id="hdr-computer-btn" type="button" class="header-disc glass-circle computer-ring" aria-label="Computer">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 20h8M12 16v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div id="header-trailing-chat" class="header-capsule glass-pill" hidden>
+          <button id="hdr-usage-btn" type="button" class="capsule-btn quota-btn" aria-label="Usage" hidden></button>
+          <button id="hdr-new-chat-btn" type="button" class="capsule-btn" aria-label="New chat">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6M18.5 3.5a2.1 2.1 0 0 1 3 3L12 16l-4 1 1-4 9.5-9.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="hdr-more-btn" type="button" class="capsule-btn" aria-label="More">
+            <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="stage" class="stage">
+        <div id="zero-state" class="zero-state" hidden></div>
+        <div id="center-status" class="center-status" hidden></div>
+        <div id="transcript-scroll" class="transcript-scroll" hidden>
+          <div id="transcript" class="transcript"></div>
+        </div>
+      </section>
+
+      <div class="bottom-bar" id="bottom-bar">
+        <button id="jump-latest-btn" type="button" class="jump-latest-btn glass-circle" aria-label="Scroll to the latest message" hidden>
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span id="jump-unseen-dot" class="jump-unseen-dot" hidden></span>
+        </button>
+
+        <div class="composer-area" id="composer-area">
+          <div id="composer-notices" class="composer-notices"></div>
+          <div id="file-suggestions" class="suggestion-panel glass" hidden></div>
+          <div id="slash-bar" class="slash-bar" hidden></div>
+          <div id="mode-chips-wrap" class="mode-chips-wrap">
+            <div id="mode-chips" class="mode-chips glass-pill" role="radiogroup" aria-label="Mode"></div>
+          </div>
+
+          <div class="input-plate glass-plate" id="input-plate">
+            <div id="draft-attachments" class="draft-attachments" hidden></div>
+            <div class="input-row">
+              <button id="add-btn" type="button" class="composer-icon-btn" aria-label="Add">
+                <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <textarea id="draft-input" rows="1" placeholder="Ask Agy" autocomplete="off" enterkeyhint="send"></textarea>
+              <button id="mic-btn" type="button" class="composer-icon-btn" aria-label="Dictate" hidden>
+                <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+              <button id="send-btn" type="button" class="send-btn" aria-label="Send" disabled>
+                <svg id="send-icon" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span id="stop-icon" class="stop-icon" hidden></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Hidden inputs for camera / photo / file picking -->
+  <input id="input-camera" type="file" accept="image/*" capture="environment" hidden>
+  <input id="input-photos" type="file" accept="image/*" multiple hidden>
+  <input id="input-files" type="file" multiple hidden>
+
+  <!-- Popover menus -->
+  <div id="sort-popover" class="menu-popover glass" popover></div>
+  <div id="more-popover" class="menu-popover glass" popover></div>
+  <div id="mode-popover" class="menu-popover glass" popover></div>
+
+  <!-- Modal dialogs (native <dialog> + closedby="any") -->
+  <dialog id="dlg-model" class="sheet-dialog" closedby="any" aria-labelledby="dlg-model-title">
+    <div class="sheet-head">
+      <button type="button" class="sheet-action" data-close-dialog aria-label="Close">&times;</button>
+      <h1 id="dlg-model-title">Select model</h1>
+      <span class="sheet-head-spacer"></span>
+    </div>
+    <div id="dlg-model-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-usage" class="sheet-dialog" closedby="any" aria-labelledby="dlg-usage-title">
+    <div class="sheet-head">
+      <button id="usage-refresh-btn" type="button" class="sheet-action" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <h1 id="dlg-usage-title">Usage</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div id="dlg-usage-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-add" class="sheet-dialog" closedby="any" aria-labelledby="dlg-add-title">
+    <div class="sheet-head">
+      <span class="sheet-head-spacer"></span>
+      <h1 id="dlg-add-title">Add to Agy</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div id="dlg-add-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-ws-files" class="sheet-dialog" closedby="any" aria-labelledby="dlg-ws-files-title">
+    <div class="sheet-head">
+      <span class="sheet-head-spacer"></span>
+      <h1 id="dlg-ws-files-title">Workspace Files</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div class="sheet-search-bar">
+      <input id="ws-files-query" type="search" placeholder="Filter files…" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="dlg-ws-files-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-commands" class="sheet-dialog" closedby="any" aria-labelledby="dlg-commands-title">
+    <div class="sheet-head">
+      <span class="sheet-head-spacer"></span>
+      <h1 id="dlg-commands-title">Slash Commands &amp; Skills</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div class="sheet-search-bar">
+      <input id="commands-query" type="search" placeholder="Search commands &amp; skills…" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="dlg-commands-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-search" class="sheet-dialog" closedby="any" aria-labelledby="dlg-search-title">
+    <div class="sheet-head">
+      <span class="sheet-head-spacer"></span>
+      <h1 id="dlg-search-title">Search</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div class="sheet-search-bar">
+      <input id="global-search-query" type="search" placeholder="Search chats, folders, models…" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="dlg-search-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-settings" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="dlg-settings-title">
+    <div class="sheet-head">
+      <button id="settings-back-btn" type="button" class="sheet-action" hidden aria-label="Back">&lsaquo; Back</button>
+      <h1 id="dlg-settings-title">Settings</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div id="dlg-settings-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-folder" class="sheet-dialog" closedby="any" aria-labelledby="dlg-folder-title">
+    <div class="sheet-head">
+      <button type="button" class="sheet-action" data-close-dialog aria-label="Close">&times;</button>
+      <h1 id="dlg-folder-title">Choose a Folder</h1>
+      <span class="sheet-head-spacer"></span>
+    </div>
+    <div id="dlg-folder-body" class="sheet-body"></div>
+  </dialog>
+
+  <dialog id="dlg-file" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="dlg-file-title">
+    <div class="sheet-head">
+      <button id="file-copy-btn" type="button" class="sheet-action" aria-label="Copy" hidden>Copy</button>
+      <h1 id="dlg-file-title">File</h1>
+      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    </div>
+    <div id="dlg-file-body" class="sheet-body file-viewer-body"></div>
+  </dialog>
+
+  <dialog id="dlg-link" class="alert-dialog" closedby="any" aria-labelledby="dlg-link-title">
+    <h1 id="dlg-link-title">Open this link?</h1>
+    <p id="dlg-link-url" class="alert-url"></p>
+    <div class="alert-actions">
+      <button id="dlg-link-open" type="button" class="btn-prominent">Open in Browser</button>
+      <button id="dlg-link-copy" type="button" class="btn-secondary">Copy Link</button>
+      <form method="dialog"><button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button></form>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

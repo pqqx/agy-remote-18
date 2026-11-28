@@ -6,6 +6,7 @@ mod bridge;
 mod pairing;
 mod push;
 mod update;
+mod web;
 
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -73,6 +74,12 @@ enum Command {
     SetAppDataDir { name: String },
     /// Allow or forbid replying to folderless chats using the default empty workspace.
     SetEmptyWorkspace { state: Toggle },
+    /// Show the local/Tailscale URL, access token, and QR code for the built-in Web PWA.
+    WebUrl,
+    /// Generate a new Web PWA access token (signs out existing browsers).
+    ResetWebToken,
+    /// Set the Web PWA listen address (e.g. `127.0.0.1:18492`, `0.0.0.0:18492`, or `off`).
+    SetWebAddr { addr: String },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -721,6 +728,7 @@ async fn run_up(dir: PathBuf, verbose: bool) -> Result<(), String> {
     let pusher = Pusher::new(dir.clone(), identity.host_name.clone(), secret);
     let bridge = Bridge::new(identity.host_name.clone(), hw.clone(), os.clone(), dir.clone(), Some(pusher));
     bridge.spawn_cli_watch();
+    web::spawn(dir.clone(), bridge.clone());
     spawn_auto_update(dir.clone(), bridge.clone());
     spawn_dht_publisher(endpoint.clone(), secret_bytes, dir.clone(), [identity.host_name.clone(), hw, os]);
 
@@ -1127,6 +1135,48 @@ async fn run(cli: Cli) -> Result<(), String> {
             cfg["allow_empty_workspace"] = json!(on);
             write_config_file(&dir, &cfg)?;
             println!("Empty workspace fallback {}.", if on { "on" } else { "off" });
+            Ok(())
+        }
+        Command::WebUrl => {
+            let token = web::ensure_web_token(&dir)?;
+            let addr = web::configured_web_addr(&dir).unwrap_or_else(|| "(disabled)".into());
+            let local_url = format!("http://{addr}/?token={token}");
+            println!("Web listen addr: {addr}");
+            println!("Access token:    {token}");
+            println!("Local URL:       {local_url}");
+            if let Some(ts_json) = run_text("tailscale", &["status", "--json"])
+                && let Ok(v) = serde_json::from_str::<Value>(&ts_json)
+            {
+                if let Some(dns) = v.pointer("/Self/DNSName").and_then(Value::as_str) {
+                    let host = dns.trim_end_matches('.');
+                    let ts_url = format!("https://{host}/?token={token}");
+                    println!("Tailscale HTTPS: {ts_url}");
+                    println!();
+                    print_qr(&ts_url);
+                } else if let Some(ip) = v.pointer("/Self/TailscaleIPs/0").and_then(Value::as_str) {
+                    let port = addr.rsplit_once(':').map(|(_, p)| p).unwrap_or("18492");
+                    let ts_url = format!("http://{ip}:{port}/?token={token}");
+                    println!("Tailscale URL:   {ts_url}");
+                    println!();
+                    print_qr(&ts_url);
+                }
+            }
+            Ok(())
+        }
+        Command::ResetWebToken => {
+            let token = web::reset_web_token(&dir)?;
+            println!("New Web PWA token: {token}");
+            Ok(())
+        }
+        Command::SetWebAddr { addr } => {
+            let trimmed = addr.trim();
+            if !trimmed.eq_ignore_ascii_case("off") && trimmed.parse::<std::net::SocketAddr>().is_err() {
+                return Err("Invalid socket address (expected e.g. 127.0.0.1:18492 or off).".into());
+            }
+            let mut cfg = read_config_file(&dir);
+            cfg["web_addr"] = json!(trimmed);
+            write_config_file(&dir, &cfg)?;
+            println!("web_addr set to {trimmed}. Restart agy-connector (`agy-connector down && agy-connector up`) to apply.");
             Ok(())
         }
     }
