@@ -16,9 +16,9 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     /// approval id, allow?, and the computer that sent it (endpoint id; empty if unknown).
     @MainActor static var onPermissionAction: ((String, Bool, String) async -> Void)?
 
-    static let permissionCategory = "permission"
-    static let allowAction = "allow"
-    static let denyAction = "deny"
+    nonisolated static let permissionCategory = "permission"
+    nonisolated static let allowAction = "allow"
+    nonisolated static let denyAction = "deny"
     /// Session currently on screen; its notifications are not shown as banners.
     @MainActor static var visibleSessionId: String?
 
@@ -90,14 +90,15 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter,
         didReceive response: UNNotificationResponse,
-        withCompletionHandler completionHandler: @escaping @Sendable () -> Void
+        withCompletionHandler completionHandler: @escaping () -> Void
     ) {
+        let done = CompletionBox(completionHandler)
         let info = response.notification.request.content.userInfo
         // A grant from an older relay, shown because the app wasn't open: a tap brings it in.
         if let text = info["g"] as? String {
             Task { @MainActor in
                 Self.onGrant?(["g": text])
-                completionHandler()
+                done.call()
             }
             return
         }
@@ -110,15 +111,20 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
                 let bg = UIApplication.shared.beginBackgroundTask(withName: "approval")
                 await Self.onPermissionAction?(approval, action == Self.allowAction, computer)
                 UIApplication.shared.endBackgroundTask(bg)
-                completionHandler()
+                done.call()
             }
             return
         }
         Task { @MainActor in
             if let sid { Self.onOpenSession?(sid) }
-            completionHandler()
+            done.call()
         }
     }
+}
+
+private struct CompletionBox: @unchecked Sendable {
+    let call: () -> Void
+    init(_ fn: @escaping () -> Void) { call = fn }
 }
 
 /// APNs environment this build's push token belongs to. It follows the signing, not the build

@@ -91,6 +91,7 @@ final class P2PClient: @unchecked Sendable {
         (try? JSONSerialization.data(withJSONObject: params)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
 
+    @MainActor
     func request(ticket: String, method: String, body: String = "{}", timeoutMs: UInt32? = nil) async throws -> [String: Any] {
         try await rawRequest(ticket: ticket, method: method, body: body, timeoutMs: timeoutMs).value
     }
