@@ -220,104 +220,124 @@
 
   <!-- Modal dialogs (native <dialog> + closedby="any") -->
   <dialog id="dlg-model" class="sheet-dialog" closedby="any" aria-labelledby="dlg-model-title">
-    <div class="sheet-head">
-      <button type="button" class="sheet-action" data-close-dialog aria-label="Close">&times;</button>
-      <h1 id="dlg-model-title">Select model</h1>
-      <span class="sheet-head-spacer"></span>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <button type="button" class="sheet-action" data-close-dialog aria-label="Close">&times;</button>
+        <h1 id="dlg-model-title">Select model</h1>
+        <span class="sheet-head-spacer"></span>
+      </div>
+      <div id="dlg-model-body" class="sheet-body"></div>
     </div>
-    <div id="dlg-model-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-usage" class="sheet-dialog" closedby="any" aria-labelledby="dlg-usage-title">
-    <div class="sheet-head">
-      <button id="usage-refresh-btn" type="button" class="sheet-action" aria-label="Refresh">
-        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
-      <h1 id="dlg-usage-title">Usage</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <button id="usage-refresh-btn" type="button" class="sheet-action" aria-label="Refresh">
+          <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <h1 id="dlg-usage-title">Usage</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div id="dlg-usage-body" class="sheet-body"></div>
     </div>
-    <div id="dlg-usage-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-add" class="sheet-dialog" closedby="any" aria-labelledby="dlg-add-title">
-    <div class="sheet-head">
-      <span class="sheet-head-spacer"></span>
-      <h1 id="dlg-add-title">Add to Agy</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <span class="sheet-head-spacer"></span>
+        <h1 id="dlg-add-title">Add to Agy</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div id="dlg-add-body" class="sheet-body"></div>
     </div>
-    <div id="dlg-add-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-ws-files" class="sheet-dialog" closedby="any" aria-labelledby="dlg-ws-files-title">
-    <div class="sheet-head">
-      <span class="sheet-head-spacer"></span>
-      <h1 id="dlg-ws-files-title">Workspace Files</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <span class="sheet-head-spacer"></span>
+        <h1 id="dlg-ws-files-title">Workspace Files</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div class="sheet-search-bar">
+        <input id="ws-files-query" type="search" placeholder="Filter files…" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="dlg-ws-files-body" class="sheet-body"></div>
     </div>
-    <div class="sheet-search-bar">
-      <input id="ws-files-query" type="search" placeholder="Filter files…" autocomplete="off" spellcheck="false">
-    </div>
-    <div id="dlg-ws-files-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-commands" class="sheet-dialog" closedby="any" aria-labelledby="dlg-commands-title">
-    <div class="sheet-head">
-      <span class="sheet-head-spacer"></span>
-      <h1 id="dlg-commands-title">Slash Commands &amp; Skills</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <span class="sheet-head-spacer"></span>
+        <h1 id="dlg-commands-title">Slash Commands &amp; Skills</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div class="sheet-search-bar">
+        <input id="commands-query" type="search" placeholder="Search commands &amp; skills…" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="dlg-commands-body" class="sheet-body"></div>
     </div>
-    <div class="sheet-search-bar">
-      <input id="commands-query" type="search" placeholder="Search commands &amp; skills…" autocomplete="off" spellcheck="false">
-    </div>
-    <div id="dlg-commands-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-search" class="sheet-dialog" closedby="any" aria-labelledby="dlg-search-title">
-    <div class="sheet-head">
-      <span class="sheet-head-spacer"></span>
-      <h1 id="dlg-search-title">Search</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <span class="sheet-head-spacer"></span>
+        <h1 id="dlg-search-title">Search</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div class="sheet-search-bar">
+        <input id="global-search-query" type="search" placeholder="Search chats, folders, models…" autocomplete="off" spellcheck="false">
+      </div>
+      <div id="dlg-search-body" class="sheet-body"></div>
     </div>
-    <div class="sheet-search-bar">
-      <input id="global-search-query" type="search" placeholder="Search chats, folders, models…" autocomplete="off" spellcheck="false">
-    </div>
-    <div id="dlg-search-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-settings" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="dlg-settings-title">
-    <div class="sheet-head">
-      <button id="settings-back-btn" type="button" class="sheet-action" hidden aria-label="Back">&lsaquo; Back</button>
-      <h1 id="dlg-settings-title">Settings</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <button id="settings-back-btn" type="button" class="sheet-action" hidden aria-label="Back">&lsaquo; Back</button>
+        <h1 id="dlg-settings-title">Settings</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div id="dlg-settings-body" class="sheet-body"></div>
     </div>
-    <div id="dlg-settings-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-folder" class="sheet-dialog" closedby="any" aria-labelledby="dlg-folder-title">
-    <div class="sheet-head">
-      <button type="button" class="sheet-action" data-close-dialog aria-label="Close">&times;</button>
-      <h1 id="dlg-folder-title">Choose a Folder</h1>
-      <span class="sheet-head-spacer"></span>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <button type="button" class="sheet-action" data-close-dialog aria-label="Close">&times;</button>
+        <h1 id="dlg-folder-title">Choose a Folder</h1>
+        <span class="sheet-head-spacer"></span>
+      </div>
+      <div id="dlg-folder-body" class="sheet-body"></div>
     </div>
-    <div id="dlg-folder-body" class="sheet-body"></div>
   </dialog>
 
   <dialog id="dlg-file" class="sheet-dialog sheet-large" closedby="any" aria-labelledby="dlg-file-title">
-    <div class="sheet-head">
-      <button id="file-copy-btn" type="button" class="sheet-action" aria-label="Copy" hidden>Copy</button>
-      <h1 id="dlg-file-title">File</h1>
-      <button type="button" class="sheet-done" data-close-dialog>Done</button>
+    <div class="sheet-frame">
+      <div class="sheet-head">
+        <button id="file-copy-btn" type="button" class="sheet-action" aria-label="Copy" hidden>Copy</button>
+        <h1 id="dlg-file-title">File</h1>
+        <button type="button" class="sheet-done" data-close-dialog>Done</button>
+      </div>
+      <div id="dlg-file-body" class="sheet-body file-viewer-body"></div>
     </div>
-    <div id="dlg-file-body" class="sheet-body file-viewer-body"></div>
   </dialog>
 
   <dialog id="dlg-link" class="alert-dialog" closedby="any" aria-labelledby="dlg-link-title">
-    <h1 id="dlg-link-title">Open this link?</h1>
-    <p id="dlg-link-url" class="alert-url"></p>
-    <div class="alert-actions">
-      <button id="dlg-link-open" type="button" class="btn-prominent">Open in Browser</button>
-      <button id="dlg-link-copy" type="button" class="btn-secondary">Copy Link</button>
-      <form method="dialog"><button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button></form>
+    <div class="alert-frame">
+      <h1 id="dlg-link-title">Open this link?</h1>
+      <p id="dlg-link-url" class="alert-url"></p>
+      <div class="alert-actions">
+        <button id="dlg-link-open" type="button" class="btn-prominent">Open in Browser</button>
+        <button id="dlg-link-copy" type="button" class="btn-secondary">Copy Link</button>
+        <form method="dialog"><button type="submit" value="cancel" class="btn-secondary" autofocus>Cancel</button></form>
+      </div>
     </div>
   </dialog>
 
