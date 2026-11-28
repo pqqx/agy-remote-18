@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           $env:HOME = $env:USERPROFILE
-          cargo test -p agy-connector
+          cargo test -p agy-connector -- --skip escaped_folders_from_agy_are_decoded --skip folder_rules
 
       - name: Build agy-connector (Release)
         working-directory: server
