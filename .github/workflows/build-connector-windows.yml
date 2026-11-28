@@ -1,0 +1,46 @@
+name: Build agy-connector Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/build-connector-windows.yml"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "server -> target"
+
+      - name: Test agy-connector
+        working-directory: server
+        shell: pwsh
+        run: |
+          $env:HOME = $env:USERPROFILE
+          cargo test -p agy-connector
+
+      - name: Build agy-connector (Release)
+        working-directory: server
+        shell: pwsh
+        run: cargo build --release -p agy-connector
+
+      - name: Upload Windows connector artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: agy-connector-windows-x86_64
+          path: server/target/release/agy-connector.exe
+          if-no-files-found: error

@@ -98,14 +98,17 @@ fn has_exec_bit(_: &std::fs::Metadata) -> bool {
 
 impl AcpProcess {
     /// Starts `agy [--log-file <path>] acp` in `cwd` and performs the `initialize` handshake.
-    pub async fn start(cwd: &Path, log_file: Option<&Path>) -> Result<Arc<Self>, String> {
+    pub async fn start(cwd: &Path, log_file: Option<&Path>, app_data_dir: Option<&str>) -> Result<Arc<Self>, String> {
         let binary = find_agy().ok_or("agy CLI not found: install Antigravity's agy CLI (looked in ~/.gemini/bin, PATH and ~/.local/bin)")?;
         let mut cmd = Command::new(&binary);
         if let Some(log) = log_file {
             cmd.arg("--log-file").arg(log);
         }
-        cmd.arg("acp")
-            .current_dir(cwd)
+        cmd.arg("acp");
+        if let Some(dir) = app_data_dir.filter(|d| !d.is_empty() && *d != "antigravity-cli") {
+            cmd.arg("--app-data-dir").arg(dir);
+        }
+        cmd.current_dir(cwd)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::null())

@@ -69,6 +69,10 @@ enum Command {
     SetAutoUpdate { state: Toggle },
     /// Allow or forbid Turbo mode (every request allowed without asking) from the phone.
     SetTurbo { state: Toggle },
+    /// Set the agy `--app-data-dir` directory name (e.g. `antigravity` or `antigravity-cli`).
+    SetAppDataDir { name: String },
+    /// Allow or forbid replying to folderless chats using the default empty workspace.
+    SetEmptyWorkspace { state: Toggle },
 }
 
 #[derive(Clone, Copy, ValueEnum)]
@@ -1104,6 +1108,25 @@ async fn run(cli: Cli) -> Result<(), String> {
             } else {
                 println!("Turbo mode is off: every request asks first, also in chats that used Turbo.");
             }
+            Ok(())
+        }
+        Command::SetAppDataDir { name } => {
+            let trimmed = name.trim();
+            if !bridge::valid_app_data_dir(trimmed) {
+                return Err("Invalid app-data-dir name (use letters, digits, '-' or '_').".into());
+            }
+            let mut cfg = read_config_file(&dir);
+            cfg["app_data_dir"] = json!(trimmed);
+            write_config_file(&dir, &cfg)?;
+            println!("app_data_dir set to {trimmed}. Restart agy-connector (`agy-connector down && agy-connector up`) to apply.");
+            Ok(())
+        }
+        Command::SetEmptyWorkspace { state } => {
+            let on = matches!(state, Toggle::On);
+            let mut cfg = read_config_file(&dir);
+            cfg["allow_empty_workspace"] = json!(on);
+            write_config_file(&dir, &cfg)?;
+            println!("Empty workspace fallback {}.", if on { "on" } else { "off" });
             Ok(())
         }
     }

@@ -75,14 +75,31 @@ fn agy_down(msg: impl Into<String>) -> BridgeError {
 
 // MARK: - Chats open in the CLI
 
+pub const DEFAULT_APP_DATA_DIR: &str = "antigravity-cli";
+
+pub fn valid_app_data_dir(name: &str) -> bool {
+    (1..=64).contains(&name.len())
+        && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_')
+}
+
+pub fn app_data_dir_from_config(data_dir: &Path) -> String {
+    let config: Value = load_json(&data_dir.join("config.json"));
+    config
+        .get("app_data_dir")
+        .and_then(Value::as_str)
+        .filter(|s| valid_app_data_dir(s))
+        .unwrap_or(DEFAULT_APP_DATA_DIR)
+        .to_string()
+}
+
 /// Letters, digits and `-` only, 1–128 bytes: safe to put into a file name.
 pub fn valid_chat_id(id: &str) -> bool {
     (1..=128).contains(&id.len()) && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
 }
 
-fn presence_dir() -> PathBuf {
+fn presence_dir_for(app_data_dir: &str) -> PathBuf {
     let home = crate::home_dir().unwrap_or_else(|| PathBuf::from("."));
-    home.join(".gemini").join("antigravity-cli").join("presence")
+    home.join(".gemini").join(app_data_dir).join("presence")
 }
 
 /// Whether another process holds an exclusive lock on `<dir>/<id>.lock`. Never reads the file.
@@ -101,18 +118,17 @@ pub fn lock_held_at(dir: &Path, id: &str) -> bool {
     }
 }
 
-fn open_in_cli(id: &str) -> bool {
-    lock_held_at(&presence_dir(), id)
+fn open_in_cli_at(dir: &Path, id: &str) -> bool {
+    lock_held_at(dir, id)
 }
 
-fn chats_open_in_cli() -> HashSet<String> {
-    let dir = presence_dir();
-    let Ok(listing) = fs::read_dir(&dir) else { return HashSet::new() };
+fn chats_open_in_cli_at(dir: &Path) -> HashSet<String> {
+    let Ok(listing) = fs::read_dir(dir) else { return HashSet::new() };
     let mut open = HashSet::new();
     for entry in listing.flatten() {
         let name = entry.file_name().to_string_lossy().into_owned();
         if let Some(id) = name.strip_suffix(".lock")
-            && lock_held_at(&dir, id)
+            && lock_held_at(dir, id)
         {
             open.insert(id.to_owned());
         }
@@ -757,9 +773,8 @@ pub fn too_broad(folder: &str) -> bool {
     home.is_some_and(|h| h.starts_with(&path))
 }
 
-/// Where agy keeps the artifacts it writes for each chat (plans, walkthroughs, notes).
-fn artifact_root() -> PathBuf {
-    presence_dir().parent().map(|p| p.join("brain")).unwrap_or_default()
+fn artifact_root_for(app_data_dir: &str) -> PathBuf {
+    presence_dir_for(app_data_dir).parent().map(|p| p.join("brain")).unwrap_or_default()
 }
 
 /// A link from an agent reply (`file:///abs/path#L3-L9`, `/abs/path` or `rel/path`) as a path,
@@ -1141,10 +1156,10 @@ struct State {
 }
 
 impl State {
-    fn chat_state(&self, id: &str) -> &'static str {
+    fn chat_state(&self, id: &str, presence_dir: &Path) -> &'static str {
         if self.turns.contains_key(id) {
             "running"
-        } else if open_in_cli(id) {
+        } else if open_in_cli_at(presence_dir, id) {
             "open_in_cli"
         } else {
             "idle"
@@ -1184,6 +1199,7 @@ struct ReadChat {
 pub struct Bridge {
     computer: [String; 3],
     data_dir: PathBuf,
+    app_data_dir: String,
     pusher: Option<Arc<Pusher>>,
     update_note: StdMutex<Option<String>>,
     state: Mutex<State>,
@@ -1195,6 +1211,7 @@ pub struct Bridge {
 impl Bridge {
     pub fn new(host: String, model: String, os: String, dir: PathBuf, pusher: Option<Arc<Pusher>>) -> Arc<Self> {
         let (host_name, hardware_model, os_version, data_dir) = (host, model, os, dir);
+        let app_data_dir = app_data_dir_from_config(&data_dir);
         let saved = Saved {
             folders: load_json(&data_dir.join("chat_folders.json")),
             turbo: load_json(&data_dir.join("turbo_chats.json")),
@@ -1205,6 +1222,7 @@ impl Bridge {
         Arc::new(Self {
             computer: [host_name, hardware_model, os_version],
             data_dir,
+            app_data_dir,
             pusher,
             update_note: StdMutex::new(None),
             state: Mutex::new(State::default()),
@@ -1212,6 +1230,19 @@ impl Bridge {
             main: Mutex::new(None),
             preparing: Mutex::new(()),
         })
+    }
+
+    fn presence_dir(&self) -> PathBuf {
+        presence_dir_for(&self.app_data_dir)
+    }
+
+    fn artifact_root(&self) -> PathBuf {
+        artifact_root_for(&self.app_data_dir)
+    }
+
+    fn allow_empty_workspace(&self) -> bool {
+        let config: Value = load_json(&self.data_dir.join("config.json"));
+        matches!(config.get("allow_empty_workspace"), Some(Value::Bool(true)))
     }
 
     fn no_folder(&self) -> PathBuf {
@@ -1311,7 +1342,7 @@ impl Bridge {
                     before.take();
                     continue;
                 }
-                let now_open = chats_open_in_cli();
+                let now_open = chats_open_in_cli_at(&bridge.presence_dir());
                 if let Some(prev) = &before {
                     let released: Vec<String> = {
                         let mut st = bridge.state.lock().await;
@@ -1355,7 +1386,7 @@ impl Bridge {
         if let Some(alive) = slot.as_ref().filter(|p| p.is_alive()) {
             return Ok(Arc::clone(alive));
         }
-        let proc = match AcpProcess::start(&self.no_folder(), None).await {
+        let proc = match AcpProcess::start(&self.no_folder(), None, Some(&self.app_data_dir)).await {
             Ok(p) => p,
             Err(e) => return Err(agy_down(e)),
         };
@@ -1385,7 +1416,7 @@ impl Bridge {
         if fs::metadata(&log).is_ok_and(|m| m.len() > READER_LOG_LIMIT) {
             let _ = fs::remove_file(&log);
         }
-        let proc = AcpProcess::start(&self.no_folder(), Some(&log)).await.map_err(agy_down)?;
+        let proc = AcpProcess::start(&self.no_folder(), Some(&log), Some(&self.app_data_dir)).await.map_err(agy_down)?;
         self.state.lock().await.agy_info = Some(proc.agent_info());
         Ok(proc)
     }
@@ -1566,10 +1597,15 @@ impl Bridge {
 
     fn folder_for(&self, entry: Option<&ChatEntry>, chat: &str) -> Option<String> {
         let assigned = self.assigned_folder(chat);
-        // A folder that no longer exists on this computer can't be worked in, so the chat is shown
-        // without one (the app then asks for a folder) instead of failing every request there.
-        resolve_folder(entry.and_then(|e| e.cwd.as_deref()), assigned.as_deref(), &self.no_folder())
-            .filter(|f| Path::new(f).is_dir())
+        let resolved = resolve_folder(entry.and_then(|e| e.cwd.as_deref()), assigned.as_deref(), &self.no_folder())
+            .filter(|f| Path::new(f).is_dir());
+        if resolved.is_some() {
+            return resolved;
+        }
+        if self.allow_empty_workspace() {
+            return Some(self.no_folder().to_string_lossy().to_string());
+        }
+        None
     }
 
     fn known_folders(&self, chats: &[ChatEntry]) -> Vec<String> {
@@ -1588,6 +1624,9 @@ impl Bridge {
         candidates.extend(
             self.saved().folders.values().filter(|f| !too_broad(f) || is_known_folder(f, &added)).cloned(),
         );
+        if self.allow_empty_workspace() {
+            candidates.push(self.no_folder().to_string_lossy().to_string());
+        }
         let mut known: Vec<String> = Vec::new();
         for c in candidates {
             if Path::new(&c).is_dir() && !is_known_folder(&c, &known) {
@@ -1712,6 +1751,7 @@ impl Bridge {
 
     async fn chats_list(&self) -> Outcome<Value> {
         let chats = self.list_chats().await?;
+        let presence = self.presence_dir();
         let st = self.state.lock().await;
         let rows: Vec<Value> = chats
             .iter()
@@ -1721,7 +1761,7 @@ impl Bridge {
                     "title": c.title,
                     "folder": self.folder_for(Some(c), &c.id),
                     "updated": c.updated,
-                    "state": st.chat_state(&c.id),
+                    "state": st.chat_state(&c.id, &presence),
                 })
             })
             .collect();
@@ -1762,7 +1802,7 @@ impl Bridge {
                 }));
             }
         }
-        let locked = open_in_cli(&chat);
+        let locked = open_in_cli_at(&self.presence_dir(), &chat);
         if locked {
             self.state.lock().await.cli_waiters.insert(chat.clone(), Instant::now());
         }
@@ -2006,7 +2046,7 @@ impl Bridge {
         };
         let path = link_path(&link, folder.as_deref()).ok_or_else(|| bad("not a file link"))?;
         let mut allowed: Vec<PathBuf> = self.all_known_folders().await.into_iter().map(PathBuf::from).collect();
-        allowed.push(artifact_root());
+        allowed.push(self.artifact_root());
         let private = self.data_dir.clone();
         let read = tokio::task::spawn_blocking(move || -> Outcome<Value> {
             let full = readable_file(&path, &allowed, &private)
@@ -2160,7 +2200,7 @@ impl Bridge {
                 if !valid_chat_id(&chat) {
                     return Err(bad("invalid chatId"));
                 }
-                if open_in_cli(&chat) {
+                if open_in_cli_at(&self.presence_dir(), &chat) {
                     self.state.lock().await.cli_waiters.insert(chat.clone(), Instant::now());
                     return Err(BridgeError::new("open_in_cli", "the agy CLI has this chat open"));
                 }
@@ -2228,14 +2268,16 @@ impl Bridge {
                 (chat, folder, picked.overlay(&asked), proc)
             }
             None => {
-                let wanted = text_param(params, "folder")
-                    .ok_or_else(|| BridgeError::new("folder_required", "new chat needs a folder"))?;
-                let folder = self
-                    .all_known_folders()
-                    .await
-                    .into_iter()
-                    .find(|k| same_path(k, &wanted))
-                    .ok_or_else(|| BridgeError::new("not_allowed", "not a known folder"))?;
+                let folder = match text_param(params, "folder") {
+                    Some(wanted) => self
+                        .all_known_folders()
+                        .await
+                        .into_iter()
+                        .find(|k| same_path(k, &wanted))
+                        .ok_or_else(|| BridgeError::new("not_allowed", "not a known folder"))?,
+                    None if self.allow_empty_workspace() => self.no_folder().to_string_lossy().to_string(),
+                    None => return Err(BridgeError::new("folder_required", "new chat needs a folder")),
+                };
                 let proc = self.main_process().await?;
                 let reply = proc
                     .call("session/new", json!({ "cwd": folder, "mcpServers": [] }), RPC_TIMEOUT)
@@ -2350,9 +2392,10 @@ impl Bridge {
         let watcher = {
             let flag = touched.clone();
             let id = chat.clone();
+            let presence = self.presence_dir();
             tokio::spawn(async move {
                 loop {
-                    if open_in_cli(&id) {
+                    if open_in_cli_at(&presence, &id) {
                         flag.store(true, Ordering::SeqCst);
                     }
                     tokio::time::sleep(Duration::from_secs(1)).await;
@@ -2824,5 +2867,29 @@ mod tests {
         assert_eq!(rfc3339(UNIX_EPOCH + Duration::from_secs(1_764_000_000)), "2025-11-24T16:00:00Z");
         assert_eq!(rfc3339(UNIX_EPOCH), "1970-01-01T00:00:00Z");
         assert_eq!(rfc3339(UNIX_EPOCH + Duration::from_secs(951_782_400)), "2000-02-29T00:00:00Z");
+    }
+
+    #[test]
+    fn app_data_dir_and_empty_workspace_config() {
+        assert!(valid_app_data_dir("antigravity"));
+        assert!(valid_app_data_dir("antigravity-cli"));
+        assert!(!valid_app_data_dir(""));
+        assert!(!valid_app_data_dir("../antigravity"));
+        assert!(!valid_app_data_dir("a/b"));
+
+        let dir = scratch("appdata");
+        assert_eq!(app_data_dir_from_config(&dir), DEFAULT_APP_DATA_DIR);
+        fs::write(dir.join("config.json"), r#"{"app_data_dir":"antigravity","allow_empty_workspace":true}"#).unwrap();
+        assert_eq!(app_data_dir_from_config(&dir), "antigravity");
+
+        let bridge = Bridge::new("h".into(), "m".into(), "os".into(), dir.clone(), None);
+        assert!(bridge.presence_dir().ends_with(Path::new(".gemini").join("antigravity").join("presence")));
+        assert!(bridge.artifact_root().ends_with(Path::new(".gemini").join("antigravity").join("brain")));
+        let fallback = bridge.folder_for(None, "chat-1").unwrap();
+        assert!(same_path(&fallback, &bridge.no_folder().to_string_lossy()));
+        let known = bridge.known_folders(&[]);
+        assert!(is_known_folder(&fallback, &known));
+
+        let _ = fs::remove_dir_all(&dir);
     }
 }
