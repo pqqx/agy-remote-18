@@ -3,7 +3,13 @@
 # as mobile/ios/Frameworks/AgyP2PCore.xcframework, which project.yml links.
 set -euo pipefail
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
-export IPHONEOS_DEPLOYMENT_TARGET="26.0"
+export IPHONEOS_DEPLOYMENT_TARGET="18.0"
+DEVICE_ONLY="${DEVICE_ONLY:-0}"
+for arg in "$@"; do
+  if [[ "$arg" == "--device-only" ]]; then
+    DEVICE_ONLY="1"
+  fi
+done
 IOS="$(cd "$(dirname "$0")/.." && pwd)"
 REPO="$(cd "$IOS/../.." && pwd)"
 SERVER="$REPO/server"
@@ -18,22 +24,31 @@ cd "$SERVER"
 echo "[1/3] iOS device library (aarch64-apple-ios)..."
 cargo build --release -p agy-p2p-ffi --target aarch64-apple-ios
 
-echo "[2/3] iOS simulator libraries (x86_64-apple-ios + aarch64-apple-ios-sim)..."
-cargo build --release -p agy-p2p-ffi --target x86_64-apple-ios
-cargo build --release -p agy-p2p-ffi --target aarch64-apple-ios-sim
-mkdir -p target/universal-ios-sim/release
-lipo -create \
-  target/x86_64-apple-ios/release/libagy_p2p_ffi.a \
-  target/aarch64-apple-ios-sim/release/libagy_p2p_ffi.a \
-  -output target/universal-ios-sim/release/libagy_p2p_ffi.a
-
-echo "[3/3] Packaging mobile/ios/Frameworks/AgyP2PCore.xcframework..."
 rm -rf "$IOS/Frameworks/AgyP2PCore.xcframework"
 mkdir -p "$IOS/Frameworks"
-xcodebuild -create-xcframework \
-  -library target/aarch64-apple-ios/release/libagy_p2p_ffi.a \
-  -headers agy-p2p-ffi/include \
-  -library target/universal-ios-sim/release/libagy_p2p_ffi.a \
-  -headers agy-p2p-ffi/include \
-  -output "$IOS/Frameworks/AgyP2PCore.xcframework"
+
+if [[ "$DEVICE_ONLY" == "1" ]]; then
+  echo "[2/2] Packaging device-only mobile/ios/Frameworks/AgyP2PCore.xcframework..."
+  xcodebuild -create-xcframework \
+    -library target/aarch64-apple-ios/release/libagy_p2p_ffi.a \
+    -headers agy-p2p-ffi/include \
+    -output "$IOS/Frameworks/AgyP2PCore.xcframework"
+else
+  echo "[2/3] iOS simulator libraries (x86_64-apple-ios + aarch64-apple-ios-sim)..."
+  cargo build --release -p agy-p2p-ffi --target x86_64-apple-ios
+  cargo build --release -p agy-p2p-ffi --target aarch64-apple-ios-sim
+  mkdir -p target/universal-ios-sim/release
+  lipo -create \
+    target/x86_64-apple-ios/release/libagy_p2p_ffi.a \
+    target/aarch64-apple-ios-sim/release/libagy_p2p_ffi.a \
+    -output target/universal-ios-sim/release/libagy_p2p_ffi.a
+
+  echo "[3/3] Packaging mobile/ios/Frameworks/AgyP2PCore.xcframework..."
+  xcodebuild -create-xcframework \
+    -library target/aarch64-apple-ios/release/libagy_p2p_ffi.a \
+    -headers agy-p2p-ffi/include \
+    -library target/universal-ios-sim/release/libagy_p2p_ffi.a \
+    -headers agy-p2p-ffi/include \
+    -output "$IOS/Frameworks/AgyP2PCore.xcframework"
+fi
 echo "=== BUILD COMPLETE ==="

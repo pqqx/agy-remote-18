@@ -1,0 +1,89 @@
+name: Build iOS 18 Unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - ios18*
+
+jobs:
+  build-ios18:
+    runs-on: macos-15
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inspect Xcode environment
+        run: |
+          xcodebuild -version
+          xcodebuild -showsdks
+
+      - name: Setup Rust (aarch64-apple-ios)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "server -> target"
+
+      - name: Install xcodegen
+        run: brew install xcodegen
+
+      - name: Generate AppIcon PNGs
+        run: |
+          TMP_ICONS="$(mktemp -d)"
+          swift mobile/ios/scripts/make_icon.swift "$TMP_ICONS"
+          DEST="mobile/ios/Sources/Resources/Assets.xcassets/AppIcon.appiconset"
+          cp "$TMP_ICONS/icon-light.png" "$DEST/icon-light.png"
+          cp "$TMP_ICONS/icon-clear.png" "$DEST/icon-clear.png"
+          cp "$TMP_ICONS/icon-tinted.png" "$DEST/icon-tinted.png"
+          rm -rf "$TMP_ICONS"
+
+      - name: Build Rust XCFramework (iOS 18 device-only)
+        run: |
+          chmod +x mobile/ios/scripts/build_xcframework.sh
+          mobile/ios/scripts/build_xcframework.sh --device-only
+
+      - name: Generate Xcode project
+        working-directory: mobile/ios
+        run: xcodegen generate
+
+      - name: Build unsigned iOS app
+        working-directory: mobile/ios
+        run: |
+          xcodebuild \
+            -project AntigravityRemote.xcodeproj \
+            -scheme AntigravityRemote \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            AD_HOC_CODE_SIGNING_ALLOWED=NO \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package unsigned IPA
+        working-directory: mobile/ios
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/AntigravityRemote.app"
+          test -d "$APP_PATH"
+          rm -rf build/ipa
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          (cd build/ipa && zip -qry "../AGYRemote-iOS18-unsigned.ipa" Payload)
+          ls -lh build/AGYRemote-iOS18-unsigned.ipa
+
+      - name: Upload unsigned IPA artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AGYRemote-iOS18-unsigned-ipa
+          path: mobile/ios/build/AGYRemote-iOS18-unsigned.ipa
+          if-no-files-found: error

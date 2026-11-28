@@ -129,8 +129,8 @@ private struct WorkspaceStage: View {
                 if flow.glowVisible && scrollState.away == 0 { workingGlow(flow).transition(.opacity) }
             }
             .animation(.easeInOut(duration: 0.3), value: flow.glowVisible && scrollState.away == 0)
-            .safeAreaBar(edge: .top, spacing: 0) { topBar }
-            .safeAreaBar(edge: .bottom, spacing: 0) { bottomBar }
+            .safeAreaInset(edge: .top, spacing: 0) { topBar }
+            .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar }
             .background(ambient(flow))
             // A computer just paired, until it first answers, while a chat is open: in the middle
             // of the screen. With no chat open the stage itself says so (ConnectionStatusView).

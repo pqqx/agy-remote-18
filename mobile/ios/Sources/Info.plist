@@ -49,9 +49,5 @@
 	<string>Choose photos and screenshots to attach to prompts.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Turn your speech into prompt text while dictating.</string>
-	<key>UIBackgroundModes</key>
-	<array>
-		<string>remote-notification</string>
-	</array>
 </dict>
 </plist>

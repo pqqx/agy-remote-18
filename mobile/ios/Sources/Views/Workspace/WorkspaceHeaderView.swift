@@ -16,8 +16,7 @@ struct WorkspaceHeaderView: View {
             Spacer(minLength: 4)
             trailingCluster.animation(.inputMorph, value: viewModel.isEmptyChat)
         }
-        let shell = GlassEffectContainer(spacing: 8) { row }
-        return shell.frame(height: AppMetrics.headerHeight).padding(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
+        return row.frame(height: AppMetrics.headerHeight).padding(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 16))
     }
 
     // MARK: Leading
@@ -79,7 +78,7 @@ struct WorkspaceHeaderView: View {
                 .buttonStyle(.plain)
                 .agyGlass(Circle(), morph: "hdr.trailing.a", in: morph)
 
-                ComputerButton(viewModel: viewModel).glassEffectID("hdr.trailing.b", in: morph)
+                ComputerButton(viewModel: viewModel)
             }
         } else {
             HStack(spacing: 0) {

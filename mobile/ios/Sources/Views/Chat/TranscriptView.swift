@@ -37,7 +37,6 @@ struct TranscriptView: View {
         .scrollPosition($position)
         .defaultScrollAnchor(.bottom)
         .scrollDismissesKeyboard(.interactively)
-        .scrollEdgeEffectStyle(.soft, for: .vertical)
         .onScrollGeometryChange(for: FollowState.Geometry.self, of: FollowState.Geometry.init, action: geometryChanged)
         .onScrollPhaseChange(phaseChanged)
         .onChange(of: rows.last?.id) { lastChanged() }

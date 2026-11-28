@@ -149,15 +149,9 @@ extension View {
             .foregroundStyle(tone.map(AnyShapeStyle.init) ?? AnyShapeStyle(.foreground))
     }
 
-    /// Liquid Glass in `shape` (interactive unless told otherwise), optionally tied to a morph id.
-    @ViewBuilder
     func agyGlass<S: Shape>(_ shape: S, still: Bool = false, morph: String? = nil, in space: Namespace.ID? = nil) -> some View {
-        let material: Glass = still ? .regular : .regular.interactive()
-        if let morph, let space {
-            glassEffect(material, in: shape).glassEffectID(morph, in: space)
-        } else {
-            glassEffect(material, in: shape)
-        }
+        background(.ultraThinMaterial, in: shape)
+            .overlay { shape.stroke(AppColor.outlineVariant.opacity(0.45), lineWidth: 0.5) }
     }
 
     /// A fixed box that is hit-testable everywhere inside `shape`.
@@ -410,7 +404,7 @@ struct QuotaLowNotice: View {
         .minimumScaleFactor(0.85)
         .lineLimit(1)
         .padding(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
-        .glassEffect(.regular, in: .capsule)
+        .agyGlass(Capsule(), still: true)
         .opacity(1 - Swift.min(0.7, abs(shift) / 260))
         .offset(x: shift)
         .gesture(DragGesture(minimumDistance: 8).onChanged(follow).onEnded(release))

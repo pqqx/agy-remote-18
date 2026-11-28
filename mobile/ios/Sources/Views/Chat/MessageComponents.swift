@@ -1059,7 +1059,14 @@ extension View {
     }
 
     func chatGlass<S: Shape>(_ shape: S, tint: Color? = nil) -> some View {
-        glassEffect(tint.map { Glass.regular.tint($0).interactive() } ?? Glass.regular.interactive(), in: shape)
+        background {
+            if let tint {
+                shape.fill(tint)
+            } else {
+                shape.fill(.ultraThinMaterial)
+            }
+        }
+        .overlay { shape.stroke(AppColor.outlineVariant.opacity(0.45), lineWidth: 0.5) }
     }
 }
 

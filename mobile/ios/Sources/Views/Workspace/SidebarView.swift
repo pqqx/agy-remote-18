@@ -68,12 +68,11 @@ struct SidebarView: View {
             VStack(alignment: .leading, spacing: 20) { sections(live) }
                 .padding(EdgeInsets(top: 8, leading: 12, bottom: 20, trailing: 12))
         }
-        .scrollEdgeEffectStyle(.soft, for: .vertical)
         .scrollDismissesKeyboard(.interactively)
         .scrollIndicators(.hidden)
         .barEdgeFade(topEdge: barBottom, bottomEdge: footTop > 0 ? footTop : nil)
-        .safeAreaBar(edge: .top, spacing: 0) { topBar.reportGlobalEdge(.bottom, into: $barBottom) }
-        .safeAreaBar(edge: .bottom, spacing: 0) { bottomBar.reportGlobalEdge(.top, into: $footTop) }
+        .safeAreaInset(edge: .top, spacing: 0) { topBar.reportGlobalEdge(.bottom, into: $barBottom) }
+        .safeAreaInset(edge: .bottom, spacing: 0) { bottomBar.reportGlobalEdge(.top, into: $footTop) }
     }
 
     @ViewBuilder private func sections(_ live: LiveIndex) -> some View {
@@ -95,25 +94,23 @@ struct SidebarView: View {
 
     private var topBar: some View {
         let searching = viewModel.sidebarSearchActive
-        return GlassEffectContainer(spacing: 10) {
-            HStack(spacing: 10) {
-                if searching {
-                    queryField
-                } else {
-                    Text(verbatim: "AGY Remote")
-                        .lineLimit(1)
-                        .agyText(22, .regular, AppColor.onSurface)
-                        .transition(AnyTransition.opacity)
-                        .padding(.leading, 8)
-                    Spacer()
-                    barDisc("magnifyingglass", 17, morph: "drawer.search", spoken: Text("Search")) {
-                        withAnimation(drawerSpring) { viewModel.sidebarSearchActive = true }
-                    }
+        return HStack(spacing: 10) {
+            if searching {
+                queryField
+            } else {
+                Text(verbatim: "AGY Remote")
+                    .lineLimit(1)
+                    .agyText(22, .regular, AppColor.onSurface)
+                    .transition(AnyTransition.opacity)
+                    .padding(.leading, 8)
+                Spacer()
+                barDisc("magnifyingglass", 17, morph: "drawer.search", spoken: Text("Search")) {
+                    withAnimation(drawerSpring) { viewModel.sidebarSearchActive = true }
                 }
-                if searching || !pinned {
-                    barDisc("xmark", 16.5, morph: "drawer.close",
-                            spoken: searching ? Text("Close search") : Text("Close"), tap: closeTapped)
-                }
+            }
+            if searching || !pinned {
+                barDisc("xmark", 16.5, morph: "drawer.close",
+                        spoken: searching ? Text("Close search") : Text("Close"), tap: closeTapped)
             }
         }
         .padding(EdgeInsets(top: 8, leading: 14, bottom: 8, trailing: 14))
@@ -298,33 +295,31 @@ struct SidebarView: View {
 
     private var bottomBar: some View {
         let device = viewModel.selectedDevice
-        return GlassEffectContainer(spacing: 12) {
-            HStack(spacing: 12) {
-                Button(action: { viewModel.showComputerPicker = true }) {
-                    HStack(spacing: 12) {
-                        ComputerRing(device: device, size: 38, glyphSize: 14, ringInset: 1, offlineOpacity: 1)
-                            .agyGlass(Circle())
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(verbatim: device?.name ?? "").lineLimit(1).agyText(15, .medium, AppColor.onSurface)
-                            if let line = machineLine(device) {
-                                Text(verbatim: line).lineLimit(1).agyText(12.5, .regular, AppColor.onSurfaceVariant)
-                            }
+        return HStack(spacing: 12) {
+            Button(action: { viewModel.showComputerPicker = true }) {
+                HStack(spacing: 12) {
+                    ComputerRing(device: device, size: 38, glyphSize: 14, ringInset: 1, offlineOpacity: 1)
+                        .agyGlass(Circle())
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: device?.name ?? "").lineLimit(1).agyText(15, .medium, AppColor.onSurface)
+                        if let line = machineLine(device) {
+                            Text(verbatim: line).lineLimit(1).agyText(12.5, .regular, AppColor.onSurfaceVariant)
                         }
                     }
-                    .contentShape(.rect)
                 }
-                .accessibilityLabel(Text("Computer: \(device?.name ?? "")"))
-                .buttonStyle(.plain)
-
-                Spacer()
-
-                Button(action: { viewModel.showSettings = true }) {
-                    Image(systemName: "gearshape").agyText(19, .regular, AppColor.onSurface).agyBox(40, 40, hit: Circle())
-                }
-                .accessibilityLabel(Text("Settings"))
-                .buttonStyle(.plain)
-                .agyGlass(Circle())
+                .contentShape(.rect)
             }
+            .accessibilityLabel(Text("Computer: \(device?.name ?? "")"))
+            .buttonStyle(.plain)
+
+            Spacer()
+
+            Button(action: { viewModel.showSettings = true }) {
+                Image(systemName: "gearshape").agyText(19, .regular, AppColor.onSurface).agyBox(40, 40, hit: Circle())
+            }
+            .accessibilityLabel(Text("Settings"))
+            .buttonStyle(.plain)
+            .agyGlass(Circle())
         }
         .padding(EdgeInsets(top: 10, leading: 20, bottom: 12, trailing: 20))
     }

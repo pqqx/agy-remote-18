@@ -18,7 +18,7 @@ private struct AttachingVeil: View {
     var body: some View {
         ProgressView("Attaching…")
             .inset(20, 14)
-            .glassEffect(Glass.regular, in: .rect(cornerRadius: 16, style: .continuous))
+            .agyGlass(RoundedRectangle(cornerRadius: 16, style: .continuous), still: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Color.black.opacity(0.35).ignoresSafeArea())
     }
@@ -95,21 +95,19 @@ struct AddSheetView: View {
     // MARK: Sections
 
     private var tiles: some View {
-        GlassEffectContainer(spacing: 10) {
-            Across(10) {
-                tile("camera.fill", "Camera", AppColor.brandSky) {
-                    let hasCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
-                    if !hasCamera {
-                        return viewModel.showToast(String(localized: "Camera is not available on this device"))
-                    }
-                    cameraOpen = true
+        Across(10) {
+            tile("camera.fill", "Camera", AppColor.brandSky) {
+                let hasCamera = UIImagePickerController.isSourceTypeAvailable(.camera)
+                if !hasCamera {
+                    return viewModel.showToast(String(localized: "Camera is not available on this device"))
                 }
-                tile("photo.on.rectangle.angled", "Photos", AppColor.brandViolet) { photosOpen = true }
-                tile("folder.fill", "Files", AppColor.connectedGreen) { importerOpen = true }
-                tile("doc.on.clipboard.fill", "Paste", AppColor.warningAmber) {
-                    viewModel.pasteFromClipboard()
-                    closeSheet()
-                }
+                cameraOpen = true
+            }
+            tile("photo.on.rectangle.angled", "Photos", AppColor.brandViolet) { photosOpen = true }
+            tile("folder.fill", "Files", AppColor.connectedGreen) { importerOpen = true }
+            tile("doc.on.clipboard.fill", "Paste", AppColor.warningAmber) {
+                viewModel.pasteFromClipboard()
+                closeSheet()
             }
         }
     }
@@ -119,7 +117,7 @@ struct AddSheetView: View {
             TileFace(symbol: symbol, title: title, tint: tint)
         }
         .plainTap()
-        .glassEffect(Glass.regular.interactive(), in: tileShape)
+        .agyGlass(tileShape)
     }
 
     private var contextSection: some View {

@@ -47,17 +47,15 @@ struct ComposerAreaView: View {
                     .transition(.melt)
             }
 
-            GlassEffectContainer(spacing: 10) {
-                VStack(spacing: 10) {
-                    if slashMatches.count > 0 {
-                        slashBar.transition(Self.barIn)
-                    } else if showsModes {
-                        ModeChipsView(viewModel: viewModel).transition(Self.chipsIn)
-                    }
-                    inputPlate
-                    .frame(maxWidth: AppMetrics.inputPlateMaxWidth)
-                    .padding(.horizontal, sideMargin)
+            VStack(spacing: 10) {
+                if slashMatches.count > 0 {
+                    slashBar.transition(Self.barIn)
+                } else if showsModes {
+                    ModeChipsView(viewModel: viewModel).transition(Self.chipsIn)
                 }
+                inputPlate
+                .frame(maxWidth: AppMetrics.inputPlateMaxWidth)
+                .padding(.horizontal, sideMargin)
             }
         }
         .chatInsets(4, 0, AppMetrics.inputPlateBottomMargin, 0)
@@ -248,7 +246,7 @@ struct ComposerAreaView: View {
                 }
             }
             .chatSize(38, 38)
-            .glassEffect(.regular.tint(tint).interactive(), in: Circle())
+            .background(tint, in: Circle())
             .animation(.inputMorph, value: running)
         }
         .buttonStyle(PlainButtonStyle())
