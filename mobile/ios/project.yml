@@ -40,6 +40,7 @@ targets:
       - framework: Frameworks/AgyP2PCore.xcframework
         embed: false
       - sdk: libresolv.tbd
+      - sdk: Network.framework
       - sdk: Security.framework
       - sdk: SystemConfiguration.framework
     info:
