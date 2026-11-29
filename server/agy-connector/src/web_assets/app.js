@@ -915,21 +915,23 @@
       }
     } else if (shape === 'dots') {
       const hold = 4.2, morph = 1.3;
-      const step = t / hold, idx = Math.floor(step), local = (step - idx) * hold;
+      const safeT = Math.max(0, t);
+      const step = safeT / hold, idx = Math.floor(step), local = (step - idx) * hold;
       const x = Math.max(0, Math.min(1, (local - (hold - morph)) / morph));
       const blend = x * x * (3 - 2 * x);
-      const from = DOT_FIGURES[idx % DOT_FIGURES.length];
-      const to = DOT_FIGURES[(idx + 1) % DOT_FIGURES.length];
+      const len = DOT_FIGURES.length;
+      const from = DOT_FIGURES[((idx % len) + len) % len];
+      const to = DOT_FIGURES[(((idx + 1) % len) + len) % len];
       const count = Math.max(from.n, to.n);
       for (let i = 0; i < count; i++) {
-        const a = from.place(i % from.n, from.n, t);
-        const b = to.place(i % to.n, to.n, t);
-        const rA = i < from.n ? from.r * (from.pulse ? from.pulse(i, t) : 1) : 0;
-        const rB = i < to.n ? to.r * (to.pulse ? to.pulse(i, t) : 1) : 0;
+        const a = from.place(i % from.n, from.n, safeT);
+        const b = to.place(i % to.n, to.n, safeT);
+        const rA = i < from.n ? from.r * (from.pulse ? from.pulse(i, safeT) : 1) : 0;
+        const rB = i < to.n ? to.r * (to.pulse ? to.pulse(i, safeT) : 1) : 0;
         const px = a[0] + (b[0] - a[0]) * blend, py = a[1] + (b[1] - a[1]) * blend;
         const r = rA + (rB - rA) * blend;
         if (r <= 0.02) continue;
-        const tone = 0.5 + 0.5 * Math.sin(t * 2.6 - i * 0.75);
+        const tone = 0.5 + 0.5 * Math.sin(safeT * 2.6 - i * 0.75);
         ctx.fillStyle = cometColor(0.35 + 0.65 * tone);
         ctx.beginPath(); ctx.arc(s * (0.5 + px), s * (0.5 + py), s * r, 0, Math.PI * 2); ctx.fill();
       }
@@ -942,7 +944,7 @@
         canvasAnimations.delete(item);
         continue;
       }
-      const elapsed = (now - item.t0) / 1000;
+      const elapsed = Math.max(0, (now - item.t0) / 1000);
       drawIndicator(item.ctx, item.size, item.shape, elapsed, isDarkNow());
     }
     if (canvasAnimations.size > 0) {
