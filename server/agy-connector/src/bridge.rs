@@ -1206,6 +1206,7 @@ pub struct Bridge {
     saved: StdMutex<Saved>,
     main: Mutex<Option<Arc<AcpProcess>>>,
     preparing: Mutex<()>,
+    listing: Mutex<()>,
 }
 
 impl Bridge {
@@ -1229,6 +1230,7 @@ impl Bridge {
             saved: StdMutex::new(saved),
             main: Mutex::new(None),
             preparing: Mutex::new(()),
+            listing: Mutex::new(()),
         })
     }
 
@@ -1540,6 +1542,12 @@ impl Bridge {
     // MARK: chats and folders
 
     async fn list_chats(&self) -> Outcome<Vec<ChatEntry>> {
+        if let Some((at, list)) = &self.state.lock().await.chat_cache
+            && at.elapsed() < CHAT_LIST_TTL
+        {
+            return Ok(list.clone());
+        }
+        let _guard = self.listing.lock().await;
         if let Some((at, list)) = &self.state.lock().await.chat_cache
             && at.elapsed() < CHAT_LIST_TTL
         {
@@ -2102,6 +2110,14 @@ impl Bridge {
         cmd.creation_flags(crate::acp::CREATE_NO_WINDOW);
         cmd.stdout(Stdio::piped()).stderr(Stdio::null()).stdin(Stdio::null());
         let child = cmd.spawn().map_err(|e| agy_down(format!("{e}")))?;
+        #[cfg(windows)]
+        let _job = {
+            let j = crate::acp::win_job::ProcessTreeJob::new();
+            if let (Some(job_ref), Some(raw)) = (&j, child.raw_handle()) {
+                let _ = job_ref.assign_raw(raw);
+            }
+            j
+        };
         match tokio::time::timeout(PRINT_TIMEOUT, child.wait_with_output()).await {
             Err(_) => Err(agy_down(format!("agy -p {command} timed out"))),
             Ok(Err(e)) => Err(agy_down(e.to_string())),

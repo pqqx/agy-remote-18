@@ -17,6 +17,129 @@ use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::process::{Child, ChildStdin, Command};
 use tokio::sync::{Mutex, broadcast, oneshot};
 
+#[cfg(windows)]
+pub(crate) mod win_job {
+    use std::ffi::c_void;
+    use std::mem::{size_of, zeroed};
+    use std::ptr::null;
+
+    const JOB_OBJECT_EXTENDED_LIMIT_INFORMATION: u32 = 9;
+    const JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: u32 = 0x0000_2000;
+
+    #[repr(C)]
+    struct JobObjectBasicLimitInformation {
+        per_process_user_time_limit: i64,
+        per_job_user_time_limit: i64,
+        limit_flags: u32,
+        minimum_working_set_size: usize,
+        maximum_working_set_size: usize,
+        active_process_limit: u32,
+        affinity: usize,
+        priority_class: u32,
+        scheduling_class: u32,
+    }
+
+    #[repr(C)]
+    struct IoCounters {
+        read_operation_count: u64,
+        write_operation_count: u64,
+        other_operation_count: u64,
+        read_transfer_count: u64,
+        write_transfer_count: u64,
+        other_transfer_count: u64,
+    }
+
+    #[repr(C)]
+    struct JobObjectExtendedLimitInformation {
+        basic_limit_information: JobObjectBasicLimitInformation,
+        io_info: IoCounters,
+        process_memory_limit: usize,
+        job_memory_limit: usize,
+        peak_process_memory_used: usize,
+        peak_job_memory_used: usize,
+    }
+
+    #[link(name = "kernel32")]
+    unsafe extern "system" {
+        fn CreateJobObjectW(lp_job_attributes: *const c_void, lp_name: *const u16) -> *mut c_void;
+        fn SetInformationJobObject(
+            h_job: *mut c_void,
+            job_object_information_class: u32,
+            lp_job_object_information: *const c_void,
+            cb_job_object_information_length: u32,
+        ) -> i32;
+        fn AssignProcessToJobObject(h_job: *mut c_void, h_process: *mut c_void) -> i32;
+        fn TerminateJobObject(h_job: *mut c_void, u_exit_code: u32) -> i32;
+        fn CloseHandle(h_object: *mut c_void) -> i32;
+    }
+
+    pub(crate) struct ProcessTreeJob {
+        handle: *mut c_void,
+    }
+
+    unsafe impl Send for ProcessTreeJob {}
+    unsafe impl Sync for ProcessTreeJob {}
+
+    impl ProcessTreeJob {
+        pub(crate) fn new() -> Option<Self> {
+            unsafe {
+                let handle = CreateJobObjectW(null(), null());
+                if handle.is_null() {
+                    return None;
+                }
+                let mut info: JobObjectExtendedLimitInformation = zeroed();
+                info.basic_limit_information.limit_flags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+                let ok = SetInformationJobObject(
+                    handle,
+                    JOB_OBJECT_EXTENDED_LIMIT_INFORMATION,
+                    (&info as *const JobObjectExtendedLimitInformation).cast(),
+                    size_of::<JobObjectExtendedLimitInformation>() as u32,
+                );
+                if ok == 0 {
+                    CloseHandle(handle);
+                    return None;
+                }
+                Some(Self { handle })
+            }
+        }
+
+        pub(crate) fn assign_raw(&self, process_handle: *mut c_void) -> bool {
+            if process_handle.is_null() {
+                return false;
+            }
+            unsafe { AssignProcessToJobObject(self.handle, process_handle) != 0 }
+        }
+
+        pub(crate) fn terminate(&self) {
+            unsafe {
+                TerminateJobObject(self.handle, 1);
+            }
+        }
+    }
+
+    impl Drop for ProcessTreeJob {
+        fn drop(&mut self) {
+            unsafe {
+                TerminateJobObject(self.handle, 1);
+                CloseHandle(self.handle);
+            }
+        }
+    }
+
+    #[cfg(test)]
+    mod tests {
+        use super::*;
+
+        #[test]
+        fn job_object_initializes() {
+            #[cfg(target_pointer_width = "64")]
+            assert_eq!(size_of::<JobObjectExtendedLimitInformation>(), 144);
+            let job = ProcessTreeJob::new();
+            assert!(job.is_some());
+        }
+    }
+}
+
 /// Something agy sent that is not a reply to one of our calls.
 #[derive(Clone, Debug)]
 pub enum Inbound {
@@ -31,11 +154,13 @@ pub enum Inbound {
 type Waiter = oneshot::Sender<Result<Value, String>>;
 
 pub struct AcpProcess {
-    writer: Mutex<ChildStdin>,
+    writer: Mutex<Option<ChildStdin>>,
     waiting: StdMutex<HashMap<u64, Waiter>>,
     counter: AtomicU64,
     events: broadcast::Sender<Inbound>,
     child: Mutex<Option<Child>>,
+    #[cfg(windows)]
+    job: StdMutex<Option<win_job::ProcessTreeJob>>,
     running: AtomicBool,
     info: OnceLock<Value>,
 }
@@ -119,42 +244,59 @@ impl AcpProcess {
             Ok(c) => c,
             Err(e) => return Err(format!("failed to start {}: {e}", binary.display())),
         };
+        #[cfg(windows)]
+        let job = {
+            let j = win_job::ProcessTreeJob::new();
+            if let (Some(job_ref), Some(raw)) = (&j, child.raw_handle()) {
+                let _ = job_ref.assign_raw(raw);
+            }
+            j
+        };
         let stdin = child.stdin.take().ok_or("agy acp has no stdin")?;
         let stdout = child.stdout.take().ok_or("agy acp has no stdout")?;
         let (events, _) = broadcast::channel(4096);
         let proc = Arc::new(Self {
-            writer: Mutex::new(stdin),
+            writer: Mutex::new(Some(stdin)),
             waiting: StdMutex::new(HashMap::new()),
             counter: AtomicU64::new(1),
             events,
             child: Mutex::new(Some(child)),
+            #[cfg(windows)]
+            job: StdMutex::new(job),
             running: AtomicBool::new(true),
             info: OnceLock::new(),
         });
 
-        let reader_side = Arc::clone(&proc);
+        let reader_side = Arc::downgrade(&proc);
         let mut lines = BufReader::with_capacity(1024 * 1024, stdout).lines();
         tokio::spawn(async move {
             while let Ok(Some(line)) = lines.next_line().await {
+                let Some(proc_ref) = reader_side.upgrade() else { break };
                 if let Ok(msg) = serde_json::from_str::<Value>(&line) {
-                    reader_side.route(msg);
+                    proc_ref.route(msg);
                 }
             }
-            reader_side.running.store(false, Ordering::SeqCst);
-            let orphans: Vec<Waiter> = match reader_side.waiting.lock() {
-                Ok(mut map) => map.drain().map(|(_, w)| w).collect(),
-                Err(_) => Vec::new(),
-            };
-            for w in orphans {
-                let _ = w.send(Err("agy acp exited".into()));
+            if let Some(proc_ref) = reader_side.upgrade() {
+                proc_ref.running.store(false, Ordering::SeqCst);
+                let orphans: Vec<Waiter> = match proc_ref.waiting.lock() {
+                    Ok(mut map) => map.drain().map(|(_, w)| w).collect(),
+                    Err(_) => Vec::new(),
+                };
+                for w in orphans {
+                    let _ = w.send(Err("agy acp exited".into()));
+                }
+                let _ = proc_ref.events.send(Inbound::Exited);
             }
-            let _ = reader_side.events.send(Inbound::Exited);
         });
 
-        // Form questions: agy sends `ask_question` as `elicitation/create` (answered on the phone)
-        // instead of writing the questions into its reply and ending the turn.
         let hello = json!({ "protocolVersion": 1, "clientCapabilities": { "elicitation": { "form": {} } } });
-        let reply = proc.call("initialize", hello, Duration::from_secs(30)).await?;
+        let reply = match proc.call("initialize", hello, Duration::from_secs(30)).await {
+            Ok(r) => r,
+            Err(e) => {
+                proc.kill().await;
+                return Err(e);
+            }
+        };
         let agent = reply.get("agentInfo").cloned().unwrap_or_default();
         proc.info.get_or_init(|| agent);
         Ok(proc)
@@ -203,7 +345,10 @@ impl AcpProcess {
     async fn send_line(&self, msg: &Value) -> Result<(), String> {
         let mut bytes = msg.to_string().into_bytes();
         bytes.push(b'\n');
-        let mut w = self.writer.lock().await;
+        let mut guard = self.writer.lock().await;
+        let Some(w) = guard.as_mut() else {
+            return Err("agy acp stdin closed".into());
+        };
         if let Err(e) = w.write_all(&bytes).await {
             return Err(format!("agy acp write: {e}"));
         }
@@ -259,8 +404,22 @@ impl AcpProcess {
 
     pub async fn kill(&self) {
         self.running.store(false, Ordering::SeqCst);
+        let _ = self.writer.lock().await.take();
         if let Some(mut child) = self.child.lock().await.take() {
-            let _ = child.kill().await;
+            if tokio::time::timeout(Duration::from_millis(500), child.wait()).await.is_err() {
+                #[cfg(windows)]
+                if let Ok(mut slot) = self.job.lock()
+                    && let Some(job) = slot.take()
+                {
+                    job.terminate();
+                }
+                let _ = child.kill().await;
+                let _ = child.wait().await;
+            }
+        }
+        #[cfg(windows)]
+        if let Ok(mut slot) = self.job.lock() {
+            let _ = slot.take();
         }
     }
 
