@@ -582,6 +582,20 @@ button {
   padding: 10px 0;
   text-align: left;
 }
+.folder-ic {
+  width: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: color-mix(in srgb, var(--on-surface) 84%, transparent);
+  flex-shrink: 0;
+}
+.row-status-text {
+  max-width: 88px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 .folder-name {
   font-size: 15.5px;
   font-weight: 500;
@@ -967,6 +981,31 @@ button {
   gap: 8px;
   max-width: 85%;
 }
+.user-bubble-wrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 100%;
+}
+.user-copy-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--on-surface-muted);
+  opacity: 0.55;
+  flex-shrink: 0;
+  transition: opacity 140ms ease, background 140ms ease;
+}
+.user-copy-btn:hover,
+.user-copy-btn:focus-visible {
+  opacity: 1;
+  background: color-mix(in srgb, var(--on-surface) 6%, transparent);
+  color: var(--on-surface);
+}
 .user-bubble {
   max-width: min(85%, 560px);
   padding: 13px 20px;
@@ -1234,8 +1273,27 @@ button {
   color: var(--on-surface-variant);
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 160px;
+  max-height: 220px;
   overflow-y: auto;
+}
+.step-detail.step-md {
+  white-space: normal;
+}
+.step-detail.step-md .md-body {
+  font-size: 13px;
+  line-height: 1.5;
+  gap: 8px;
+  color: var(--on-surface-variant);
+}
+.step-detail.step-md .md-body h1,
+.step-detail.step-md .md-body h2,
+.step-detail.step-md .md-body h3 {
+  font-size: 13.5px;
+  margin-top: 2px;
+  color: var(--on-surface);
+}
+.step-detail.step-md .md-body code.inline-code {
+  font-size: 12px;
 }
 
 /* Plan card & dock */
@@ -1769,11 +1827,15 @@ dialog:modal {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: rgba(0, 0, 0, 0.45);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0);
+  -webkit-backdrop-filter: blur(0px);
+  backdrop-filter: blur(0px);
   overflow: hidden;
   overscroll-behavior: contain;
+  transition-property: background-color, backdrop-filter, -webkit-backdrop-filter, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
 }
 .sheet-dialog {
   position: fixed;
@@ -1793,8 +1855,41 @@ dialog::backdrop {
   border-radius: 22px 22px 0 0;
   overflow: hidden;
   box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.28s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
 }
-.sheet-dialog[open] {
+@media (prefers-reduced-motion: no-preference) {
+  .sheet-dialog {
+    transform: translateY(36px);
+  }
+}
+.sheet-dialog[open]:where(:not([data-closing])) {
+  display: block;
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(0);
+    @starting-style {
+      transform: translateY(36px);
+    }
+  }
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    @starting-style {
+      background: rgba(0, 0, 0, 0);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+.sheet-dialog[open][data-closing] {
   display: block;
 }
 .sheet-frame {
@@ -1814,6 +1909,17 @@ dialog::backdrop {
     border-radius: 22px;
     max-height: 82svh;
     height: fit-content;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .sheet-dialog {
+      transform: scale(0.95) translateY(8px);
+    }
+    .sheet-dialog[open]:where(:not([data-closing])) {
+      transform: scale(1) translateY(0);
+      @starting-style {
+        transform: scale(0.95) translateY(8px);
+      }
+    }
   }
   .sheet-frame {
     max-height: 82svh;
@@ -1893,14 +1999,95 @@ dialog::backdrop {
   width: min(340px, 90vw);
   height: fit-content;
   text-align: center;
+  opacity: 0;
+  transition-property: opacity, transform, display, overlay;
+  transition-duration: 0.24s;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  transition-behavior: allow-discrete;
 }
-.alert-dialog[open] {
+@media (prefers-reduced-motion: no-preference) {
+  .alert-dialog {
+    transform: scale(0.94);
+  }
+}
+.alert-dialog[open]:where(:not([data-closing])) {
   display: block;
+  opacity: 1;
+  @starting-style {
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    transform: scale(1);
+    @starting-style {
+      transform: scale(0.94);
+    }
+  }
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.45);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    @starting-style {
+      background: rgba(0, 0, 0, 0);
+      -webkit-backdrop-filter: blur(0px);
+      backdrop-filter: blur(0px);
+    }
+  }
+}
+.alert-dialog[open][data-closing] {
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet-dialog,
+  .alert-dialog,
+  dialog::backdrop {
+    transition-duration: 0.1s;
+  }
 }
 .alert-frame {
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.toggle-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--surface-highest);
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 180ms ease;
+}
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+  transition: transform 180ms ease;
+}
+.toggle-switch:checked {
+  background: var(--primary);
+}
+.toggle-switch:checked::after {
+  transform: translateX(18px);
+}
+.license-pre {
+  margin: 0;
+  padding: 12px 14px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--on-surface-variant);
+  white-space: pre-wrap;
+  word-break: break-word;
+  user-select: text;
 }
 .alert-dialog h1 { margin: 0; font-size: 17px; font-weight: 600; }
 .alert-url {

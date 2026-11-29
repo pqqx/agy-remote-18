@@ -3,6 +3,7 @@
 
   const LS = {
     theme: 'color-scheme',
+    lang: 'agy.pref.language',
     thinking: 'agy.pref.thinkingStyle',
     folder: 'agy.pref.selectedFolder',
     model: 'agy.pref.selectedBaseModelId',
@@ -13,7 +14,144 @@
     collapsed: 'agy.pref.projectsCollapsed',
     openFolders: 'agy.pref.expandedProjectIds',
     quotaDismissals: 'agy.pref.quotaNoticeDismissals',
+    notifyOn: 'agy.pref.notificationsEnabled',
+    notifyKinds: 'agy.pref.notificationKinds',
   };
+
+  const JA = {
+    'New chat': '新しいチャット',
+    'Projects': 'プロジェクト',
+    'All': 'すべて',
+    'Search': '検索',
+    'Select model': 'モデルを選択',
+    'More models': 'その他のモデル',
+    'Effort': '推論レベル',
+    'Usage': '使用状況',
+    'Done': '完了',
+    'Back': '戻る',
+    '‹ Back': '‹ 戻る',
+    '‹ Back to models': '‹ モデル一覧に戻る',
+    'Settings': '設定',
+    'Appearance': '外観',
+    'Notifications': '通知',
+    'License': 'ライセンス',
+    'Source Code': 'ソースコード',
+    'Privacy Policy': 'プライバシーポリシー',
+    'Theme': 'テーマ',
+    'Language': '言語',
+    'System': 'システム',
+    'Dark': 'ダーク',
+    'Light': 'ライト',
+    'Thinking Indicator': '思考中インジケーター',
+    'Random picks a different shape each time the agent starts thinking.': '「ランダム」は思考開始ごとに異なる形状を選びます。',
+    'Higher effort means more thorough responses, but takes longer and uses your limits faster.': '推論レベルを上げるとより丁寧な応答になりますが、時間がかかり使用上限の消費も増えます。',
+    'Add to Agy': 'Agy に追加',
+    'Camera': 'カメラ',
+    'Photos': '写真',
+    'Files': 'ファイル',
+    'Paste': 'ペースト',
+    'Agy Context & Tools': 'Agy コンテキスト・ツール',
+    'Workspace File Context': 'ワークスペースのファイル',
+    'Slash Commands & Skills': 'スラッシュコマンド・スキル',
+    'Quick Commands': 'クイックコマンド',
+    'Workspace Files': 'ワークスペースファイル',
+    'Filter files…': 'ファイルを絞り込み…',
+    'Search commands & skills…': 'コマンド・スキルを検索…',
+    'Search chats, folders, models…': 'チャット・フォルダ・モデルを検索…',
+    'Choose a Folder': 'フォルダを選択',
+    'Open this link?': 'このリンクを開きますか？',
+    'Open in Browser': 'ブラウザで開く',
+    'Copy Link': 'リンクをコピー',
+    'Cancel': 'キャンセル',
+    'Copy': 'コピー',
+    'Copied': 'コピー済み',
+    'Share': '共有',
+    'Retry': '再実行',
+    'Send': '送信',
+    'Skip': 'スキップ',
+    'Refresh Now': '今すぐ更新',
+    'Recently used': '最近使った順',
+    'Name': '名前順',
+    'Show all chats': 'すべてのチャットを表示',
+    'Sessions without a project': 'プロジェクトなしのセッション',
+    'Models': 'モデル',
+    'Model': 'モデル',
+    'Mode': 'モード',
+    'Chat': 'チャット',
+    'About': 'このアプリについて',
+    'Version': 'バージョン',
+    'Connection': '接続',
+    'Status': '状態',
+    'Transport': '通信方式',
+    'Latency': 'レイテンシ',
+    'Online': 'オンライン',
+    'Offline': 'オフライン',
+    'Connecting…': '接続中…',
+    'Loading chat…': 'チャットを読み込み中…',
+    'Loading models…': 'モデルを読み込み中…',
+    'Loading file…': 'ファイルを読み込み中…',
+    'Loading workspace files…': 'ファイルを読み込み中…',
+    'No models available': '利用可能なモデルがありません',
+    'No matching files': '一致するファイルがありません',
+    'No matching commands': '一致するコマンドがありません',
+    'No matches': '一致する項目がありません',
+    'No folder selected': 'フォルダが選択されていません',
+    'Untitled chat': '無題のチャット',
+    'Context': 'コンテキスト',
+    'Used': '使用済み',
+    'Open a chat to see how much of the context window it uses.': 'チャットを開くとコンテキスト使用量が表示されます。',
+    'Plan limits remaining': 'プラン上限の残り',
+    'Checking your limits…': '使用上限を確認中…',
+    'AI credits': 'AI クレジット',
+    'Plan': 'プラン',
+    'Thought': '思考',
+    'Thinking': '思考中',
+    'Responding': '応答中',
+    'Working': '処理中',
+    'Reading': '読み込み中',
+    'Editing': '編集中',
+    'Searching': '検索中',
+    'Running': '実行中',
+    'Fetching': '取得中',
+    'Waiting for approval': '承認待ち',
+    'Waiting for your answer': '回答待ち',
+    'Needs your approval': '承認が必要です',
+    'The agent has a question': 'エージェントからの質問',
+    'Select all that apply': '該当するものをすべて選択',
+    'Other answer': 'その他の回答',
+    'Run a command': 'コマンドを実行',
+    'Use a tool': 'ツールを使用',
+    'Answered': '回答済み',
+    'Skipped': 'スキップ済み',
+    'This question is no longer waiting.': 'この質問の受付は終了しました。',
+    'Allow Notifications': '通知を許可',
+    'Notify Me When': '通知するタイミング',
+    'Finished': '応答完了',
+    'Failed': 'エラー発生',
+    'Needs Approval': '承認待ち',
+    'agy CLI session released': 'agy CLI セッション解放',
+    'Notifications are delivered via the browser while this PWA is open or in background.': 'PWA 起動中・バックグラウンド時にブラウザ通知を送信します（アプリ完全終了時のプッシュには未対応）。',
+    'Notifications are not supported in this browser.': 'このブラウザは通知 API に対応していません。',
+    'On': 'オン',
+    'Off': 'オフ',
+    'Sign Out & Clear Local Preferences': 'サインアウトしてローカル設定を消去',
+    'Ask Agy': 'Agy に質問',
+    'You can reply here now · ': 'ここから返信できるようになりました · ',
+    'The agy CLI session was released.': 'agy CLI のセッションが解放されました。',
+    'Close this chat in the agy CLI to continue it here.': '続けるには agy CLI 側でこのチャットを閉じてください。',
+    'The agent will read and edit files in the folder you choose.': 'エージェントは選択したフォルダ内のファイルを読み書きします。',
+    'Cached offline view': 'オフラインキャッシュを表示中',
+    'Show less': '折りたたむ',
+    'Link copied': 'リンクをコピーしました',
+    'Copied file contents': 'ファイル内容をコピーしました',
+    'Attached image from clipboard': 'クリップボードの画像を添付しました',
+    'Pasted from clipboard': 'クリップボードから貼り付けました',
+    'Clipboard is empty': 'クリップボードは空です',
+    'Clipboard permission denied': 'クリップボードの権限がありません',
+    'Random': 'ランダム',
+  };
+
+  const DEFAULT_NOTIFY_KINDS = ['finished', 'failed', 'approval', 'cli_released'];
 
   const MODE_META = {
     default: { name: 'Default', desc: 'Ask before edits and commands, per your permission settings.' },
@@ -84,12 +222,15 @@
     selectedEffort: getStore(LS.effort, null),
     selectedModeId: getStore(LS.mode, 'default'),
     theme: getStore(LS.theme, 'system'),
+    lang: getStore(LS.lang, 'system'),
     thinkingStyle: getStore(LS.thinking, 'random'),
+    notifyEnabled: getStore(LS.notifyOn, 'false') === 'true',
+    notifyKinds: new Set(getJson(LS.notifyKinds, DEFAULT_NOTIFY_KINDS)),
     groupByFolder: getStore(LS.flat, 'false') !== 'true',
     folderSort: getStore(LS.sort, 'recent'),
     projectsCollapsed: getStore(LS.collapsed, 'false') === 'true',
     openFolders: new Set(getJson(LS.openFolders, [])),
-    autoExpandDone: localStorage.getItem(LS.openFolders) !== null,
+    autoExpandDone: getStore(LS.openFolders, null) !== null,
     sidebarSearchActive: false,
     sidebarQuery: '',
     messagesByChat: new Map(),
@@ -98,6 +239,8 @@
     loadedStamp: new Map(),
     expandedSteps: new Set(),
     expandedCode: new Set(),
+    rolledThinkingByKey: new Map(),
+    indicatorStartByKey: new Map(),
     planDockOpen: false,
     lastOpenInCli: new Set(),
     activeTurns: new Map(),
@@ -118,6 +261,116 @@
     availableAgainTitle: null,
     availableAgainTimer: null,
   };
+
+  function isJa() {
+    if (state.lang === 'ja') return true;
+    if (state.lang === 'en') return false;
+    return (navigator.language || '').toLowerCase().startsWith('ja');
+  }
+
+  function t(key) {
+    return isJa() ? (JA[key] || key) : key;
+  }
+
+  function applyStaticLocale() {
+    document.documentElement.lang = isJa() ? 'ja' : 'en';
+    const setText = (sel, key) => { const n = document.querySelector(sel); if (n) n.textContent = t(key); };
+    const setPh = (id, key) => { const n = $(id); if (n) n.placeholder = t(key); };
+    setText('#sb-new-chat .row-label', 'New chat');
+    setText('#dlg-usage-title', 'Usage');
+    setText('#dlg-add-title', 'Add to Agy');
+    setText('#dlg-commands-title', 'Slash Commands & Skills');
+    setText('#dlg-search-title', 'Search');
+    setText('#dlg-folder-title', 'Choose a Folder');
+    setText('#dlg-link-title', 'Open this link?');
+    setText('#dlg-link-open', 'Open in Browser');
+    setText('#dlg-link-copy', 'Copy Link');
+    setText('#dlg-link form button', 'Cancel');
+    setText('#file-copy-btn', 'Copy');
+    setText('#settings-back-btn', '‹ Back');
+    for (const b of document.querySelectorAll('.sheet-done')) b.textContent = t('Done');
+    setPh('sidebar-query', 'Search');
+    setPh('ws-files-query', 'Filter files…');
+    setPh('commands-query', 'Search commands & skills…');
+    setPh('global-search-query', 'Search chats, folders, models…');
+  }
+
+  // MARK: Offline IndexedDB Cache
+  let idbPromise = null;
+  function openCacheDb() {
+    if (idbPromise) return idbPromise;
+    idbPromise = new Promise((resolve) => {
+      if (!('indexedDB' in window)) { resolve(null); return; }
+      try {
+        const req = indexedDB.open('agy-remote-cache', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv');
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+    return idbPromise;
+  }
+
+  async function cacheSet(key, val) {
+    const db = await openCacheDb();
+    if (!db) return;
+    try {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+    } catch {}
+  }
+
+  async function cacheGet(key) {
+    const db = await openCacheDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction('kv', 'readonly');
+        const req = tx.objectStore('kv').get(key);
+        req.onsuccess = () => resolve(req.result ?? null);
+        req.onerror = () => resolve(null);
+      } catch { resolve(null); }
+    });
+  }
+
+  async function cacheClearAll() {
+    const db = await openCacheDb();
+    if (!db) return;
+    try {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').clear();
+    } catch {}
+  }
+
+  async function hydrateFromCache() {
+    const meta = await cacheGet('workspace-meta');
+    if (meta) {
+      if (!state.chats.length && Array.isArray(meta.chats)) state.chats = meta.chats;
+      if (!state.folders.length && Array.isArray(meta.folders)) state.folders = meta.folders;
+      if (!state.models.length && Array.isArray(meta.models)) state.models = meta.models;
+      if (!state.modes.length && Array.isArray(meta.modes)) state.modes = meta.modes;
+      if (meta.computer && state.computer.name === 'Computer') state.computer = meta.computer;
+      renderAll();
+    }
+  }
+
+  // MARK: Browser / SW Notifications
+  async function notifyEvent(kind, title, body) {
+    if (!state.notifyEnabled || !state.notifyKinds.has(kind)) return;
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    if (document.visibilityState === 'visible' && document.hasFocus()) return;
+    const opts = { body: body || '', icon: '/icon-192.png', badge: '/icon-192.png', tag: `agy-${kind}` };
+    try {
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && reg.showNotification) { await reg.showNotification(title, opts); return; }
+      }
+      new Notification(title, opts);
+    } catch {}
+  }
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => {
@@ -171,7 +424,24 @@
     chevronDown: [['path', 'M6 9l6 6 6-6']],
     chevronUp: [['path', 'M6 15l6-6 6 6']],
     plus: [['path', 'M12 5v14M5 12h14']],
+    bell: [['path', 'M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0']],
+    code: [['path', 'M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16']],
+    cube: [['path', 'M12 2l8.5 5v10L12 22l-8.5-5V7L12 2zM12 22V12M20.5 7L12 12 3.5 7']],
+    layers: [['path', 'M12 2l9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 17l9 5 9-5']],
+    gear: [['circle', '12,12,3'], ['path', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z']],
+    externalLink: [['path', 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3']],
+    shieldCheck: [['path', 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3zM9 12l2 2 4-4']],
   };
+
+  function folderIconName(kind) {
+    const k = (kind || '').toLowerCase();
+    if (k === 'swift') return 'code';
+    if (k === 'rust') return 'gear';
+    if (k === 'node') return 'cube';
+    if (k === 'python') return 'terminal';
+    if (k === 'go') return 'layers';
+    return 'folder';
+  }
 
   function svgIcon(name, size = 18, extraClass = '') {
     const svg = document.createElementNS(SVG_NS, 'svg');
@@ -438,16 +708,22 @@
 
   function liveStatusOf(m) {
     const open = (m.approvals || []).find((a) => !a.answer && !a._answered);
-    if (open) return open.what === 'question' ? 'Waiting for your answer' : 'Waiting for approval';
+    if (open) return open.what === 'question' ? t('Waiting for your answer') : t('Waiting for approval');
     const running = [...(m.steps || [])].reverse().find((s) => s.status === 'running');
     if (running) {
-      const t = (running.title || '').trim();
-      if (t) return t.length > 38 ? t.slice(0, 37) + '…' : t;
+      const title = (running.title || '').trim();
+      if (title) return title.length > 38 ? title.slice(0, 37) + '…' : title;
       const map = { read: 'Reading', edit: 'Editing', delete: 'Editing', move: 'Editing', search: 'Searching', run: 'Running', fetch: 'Fetching', think: 'Thinking' };
-      return map[running.kind] || 'Working';
+      return t(map[running.kind] || 'Working');
     }
-    if ((m.text || '').length > 0) return 'Responding';
-    return 'Thinking';
+    if ((m.text || '').length > 0) return t('Responding');
+    return t('Thinking');
+  }
+
+  function chatLiveStatus(chatId) {
+    const msgs = state.messagesByChat.get(chatId) || [];
+    const last = [...msgs].reverse().find((m) => m.from === 'agent' && m.live);
+    return last ? liveStatusOf(last) : t('Working');
   }
 
   function headerPlanLimit() {
@@ -579,7 +855,7 @@
         ctx.beginPath(); ctx.arc(s / 2 + (k - 1) * s * 0.17, s / 2 - s * 0.06 * wave, s * 0.06 * (0.7 + 0.5 * wave), 0, Math.PI * 2); ctx.fill();
       }
     } else if (shape === 'mobius') {
-      const n = 48, spin = t * 0.6, tilt = 1.0 + 0.16 * Math.sin(t * 0.7), yaw = 0.28 * Math.sin(t * 0.45);
+      const n = 64, spin = t * 0.6, tilt = 1.0 + 0.16 * Math.sin(t * 0.7), yaw = 0.28 * Math.sin(t * 0.45);
       const radius = 0.30, width = 0.16, focal = 1.7;
       const pt3 = (u, v) => {
         const half = u / 2;
@@ -590,6 +866,9 @@
         return [x * Math.cos(yaw) + z1 * Math.sin(yaw), y1, -x * Math.sin(yaw) + z1 * Math.cos(yaw)];
       };
       const proj = (p) => { const k = focal / (focal - p[2]); return [s * (0.5 + p[0] * k * 1.25), s * (0.5 + p[1] * k * 1.25)]; };
+      const lx = -0.45, ly = -0.6, lz = 0.75;
+      const lm = Math.hypot(lx, ly, lz);
+      const L = [lx / lm, ly / lm, lz / lm];
       const facets = [];
       for (let i = 0; i < n; i++) {
         const u0 = (i / n) * Math.PI * 2, u1 = ((i + 1) / n) * Math.PI * 2;
@@ -599,18 +878,40 @@
       facets.sort((a, b) => a.depth - b.depth);
       const head = (t * 0.35) % 1;
       for (const f of facets) {
-        const pts = f.c.map(proj);
+        const c = f.c;
+        const pts = c.map(proj);
+        const e1 = [c[1][0] - c[0][0], c[1][1] - c[0][1], c[1][2] - c[0][2]];
+        const e2 = [c[3][0] - c[0][0], c[3][1] - c[0][1], c[3][2] - c[0][2]];
+        const nx = e1[1] * e2[2] - e1[2] * e2[1], ny = e1[2] * e2[0] - e1[0] * e2[2], nz = e1[0] * e2[1] - e1[1] * e2[0];
+        const nm = Math.hypot(nx, ny, nz) || 1;
+        const facing = Math.abs((nx * L[0] + ny * L[1] + nz * L[2]) / nm);
         const near = Math.max(0, Math.min(1, (f.depth + 0.35) / 0.7));
+        const lit = 0.22 + 0.78 * facing;
         const behind = ((head - f.u) % 1 + 1) % 1;
         const glow = Math.max(0, 1 - behind / 0.55);
-        ctx.fillStyle = cometColor(0.3 + 0.7 * glow * (0.5 + 0.5 * near));
         ctx.beginPath();
         ctx.moveTo(pts[0][0], pts[0][1]);
         ctx.lineTo(pts[1][0], pts[1][1]);
         ctx.lineTo(pts[2][0], pts[2][1]);
         ctx.lineTo(pts[3][0], pts[3][1]);
         ctx.closePath();
+        ctx.fillStyle = track;
         ctx.fill();
+        ctx.fillStyle = cometColor(0.3 + 0.7 * glow * (0.5 + 0.5 * near));
+        ctx.fill();
+        ctx.fillStyle = `rgba(0,0,0,${((1 - lit) * 0.62 + (1 - near) * 0.18).toFixed(3)})`;
+        ctx.fill();
+        const glint = Math.pow(facing, 14) * (0.35 + 0.4 * near);
+        if (glint > 0.02) {
+          ctx.fillStyle = `rgba(255,255,255,${glint.toFixed(3)})`;
+          ctx.fill();
+        }
+        ctx.strokeStyle = `rgba(255,255,255,${(0.1 + 0.22 * near * facing).toFixed(3)})`;
+        ctx.lineWidth = Math.max(0.5, s * 0.012);
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]); ctx.lineTo(pts[1][0], pts[1][1]);
+        ctx.moveTo(pts[2][0], pts[2][1]); ctx.lineTo(pts[3][0], pts[3][1]);
+        ctx.stroke();
       }
     } else if (shape === 'dots') {
       const hold = 4.2, morph = 1.3;
@@ -651,7 +952,7 @@
     }
   }
 
-  function createThinkingIndicator(size = 18, fixedStyle = null) {
+  function createThinkingIndicator(size = 18, fixedStyle = null, animKey = null) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(size * dpr);
@@ -662,10 +963,23 @@
     const ctx = canvas.getContext('2d');
     ctx.scale(dpr, dpr);
     const wanted = fixedStyle || state.thinkingStyle || 'random';
-    const shape = wanted === 'random' ? CONCRETE_STYLES[Math.floor(Math.random() * CONCRETE_STYLES.length)] : wanted;
-    const item = { canvas, ctx, size, shape, t0: performance.now() };
+    let shape = wanted;
+    if (wanted === 'random') {
+      if (animKey && state.rolledThinkingByKey.has(animKey)) {
+        shape = state.rolledThinkingByKey.get(animKey);
+      } else {
+        shape = CONCRETE_STYLES[Math.floor(Math.random() * CONCRETE_STYLES.length)];
+        if (animKey) state.rolledThinkingByKey.set(animKey, shape);
+      }
+    }
+    let t0 = performance.now();
+    if (animKey) {
+      if (state.indicatorStartByKey.has(animKey)) t0 = state.indicatorStartByKey.get(animKey);
+      else state.indicatorStartByKey.set(animKey, t0);
+    }
+    const item = { canvas, ctx, size, shape, t0 };
     canvasAnimations.add(item);
-    drawIndicator(ctx, size, shape, 0, isDarkNow());
+    drawIndicator(ctx, size, shape, (performance.now() - t0) / 1000, isDarkNow());
     if (!animFrameId) animFrameId = requestAnimationFrame(tickIndicators);
     return canvas;
   }
@@ -1147,7 +1461,7 @@
 
     if (expanded) {
       const list = [];
-      if (thought) list.push({ id: 'thought', kind: 'think', title: 'Thought', detail: thought, status: 'done', added: 0, removed: 0 });
+      if (thought) list.push({ id: 'thought', kind: 'think', title: t('Thought'), detail: thought, status: 'done', added: 0, removed: 0 });
       calls.forEach((c, i) => {
         const st = c.status === 'failed' ? 'failed' : c.status === 'done' ? 'done' : (live && i === calls.length - 1 ? 'running' : 'done');
         list.push({
@@ -1180,7 +1494,15 @@
           tr.appendChild(d);
         }
         body.appendChild(tr);
-        if (s.detail) body.appendChild(el('div', 'step-detail', s.detail));
+        if (s.detail) {
+          if (s.kind === 'think') {
+            const mdWrap = el('div', 'step-detail step-md');
+            mdWrap.appendChild(renderMarkdown(s.detail, `${groupKey}:think`));
+            body.appendChild(mdWrap);
+          } else {
+            body.appendChild(el('div', 'step-detail', s.detail));
+          }
+        }
         row.append(rail, body);
         tl.appendChild(row);
       });
@@ -1396,7 +1718,21 @@
           }
           row.appendChild(atts);
         }
-        if (m.text) row.appendChild(el('div', 'user-bubble', m.text));
+        if (m.text) {
+          const bw = el('div', 'user-bubble-wrap');
+          const uCopy = el('button', 'user-copy-btn');
+          uCopy.type = 'button';
+          uCopy.title = t('Copy');
+          uCopy.setAttribute('aria-label', t('Copy'));
+          uCopy.appendChild(svgIcon('copy', 14));
+          uCopy.addEventListener('click', async () => {
+            await copyText(m.text);
+            uCopy.replaceChildren(svgIcon('check', 14));
+            setTimeout(() => { uCopy.replaceChildren(svgIcon('copy', 14)); }, 1400);
+          });
+          bw.append(uCopy, el('div', 'user-bubble', m.text));
+          row.appendChild(bw);
+        }
         wrap.appendChild(row);
         return;
       }
@@ -1423,18 +1759,20 @@
 
       if (m.live) {
         const line = el('div', 'live-status-line');
-        line.append(createThinkingIndicator(16), el('span', '', liveStatusOf(m)));
+        const animKey = `live:${currentViewKey() || 'draft'}:${m.id}`;
+        line.append(createThinkingIndicator(16, null, animKey), el('span', '', liveStatusOf(m)));
         col.appendChild(line);
       } else if (typeof m.seconds === 'number') {
-        col.appendChild(el('div', 'worked-duration', `Worked for ${formatDuration(m.seconds)}`));
+        const dur = formatDuration(m.seconds);
+        col.appendChild(el('div', 'worked-duration', isJa() ? `${dur} 処理しました` : `Worked for ${dur}`));
       }
 
       if (!m.live && (m.text || '').trim()) {
         const acts = el('div', 'msg-actions');
         const copyBtn = el('button', 'msg-action-btn');
         copyBtn.type = 'button';
-        copyBtn.title = 'Copy';
-        copyBtn.setAttribute('aria-label', 'Copy');
+        copyBtn.title = t('Copy');
+        copyBtn.setAttribute('aria-label', t('Copy'));
         copyBtn.appendChild(svgIcon('copy', 15));
         copyBtn.addEventListener('click', async () => {
           await copyText(m.text);
@@ -1446,8 +1784,8 @@
         if (navigator.share) {
           const shareBtn = el('button', 'msg-action-btn');
           shareBtn.type = 'button';
-          shareBtn.title = 'Share';
-          shareBtn.setAttribute('aria-label', 'Share');
+          shareBtn.title = t('Share');
+          shareBtn.setAttribute('aria-label', t('Share'));
           shareBtn.appendChild(svgIcon('share', 15));
           shareBtn.addEventListener('click', () => { navigator.share({ text: m.text }).catch(() => {}); });
           acts.appendChild(shareBtn);
@@ -1455,8 +1793,8 @@
 
         const retryBtn = el('button', 'msg-action-btn');
         retryBtn.type = 'button';
-        retryBtn.title = 'Retry';
-        retryBtn.setAttribute('aria-label', 'Retry');
+        retryBtn.title = t('Retry');
+        retryBtn.setAttribute('aria-label', t('Retry'));
         retryBtn.appendChild(svgIcon('retry', 15));
         retryBtn.addEventListener('click', () => {
           for (let j = msgIdx - 1; j >= 0; j--) {
@@ -1616,7 +1954,7 @@
 
     const needle = state.sidebarQuery.trim().toLowerCase();
     $('sidebar-shortcuts').hidden = !!needle;
-    $('sb-list-title').textContent = state.groupByFolder ? 'Projects' : 'All';
+    $('sb-list-title').textContent = state.groupByFolder ? t('Projects') : t('All');
     $('sb-collapse-btn').hidden = !state.groupByFolder;
     const colIcon = $('sb-collapse-btn').querySelector('.chevron');
     if (colIcon) colIcon.classList.toggle('open', !state.projectsCollapsed);
@@ -1648,9 +1986,11 @@
     const renderChatRow = (c, indent, showFolder) => {
       const b = el('button', 'drawer-row' + (indent ? ' indent' : '') + (c.id === state.selectedChatId ? ' active' : ''));
       b.type = 'button';
-      b.appendChild(el('span', 'row-label', c.title || 'Untitled chat'));
+      b.dataset.chatId = c.id;
+      b.appendChild(el('span', 'row-label', c.title || t('Untitled chat')));
       if (isChatRunning(c.id)) {
         const st = el('span', 'row-status');
+        if (!showFolder) st.appendChild(el('span', 'row-status-text', chatLiveStatus(c.id)));
         st.appendChild(el('span', 'running-spinner'));
         b.appendChild(st);
       } else if (showFolder && c.folder) {
@@ -1679,7 +2019,7 @@
       const modelHits = needle ? state.models.filter((m) => matches(m.name) || matches(m.id)) : [];
 
       if (needle && !filteredFolders.length && !loose.length && !modelHits.length) {
-        listEl.appendChild(el('div', 'empty-search-note', 'No matches'));
+        listEl.appendChild(el('div', 'empty-search-note', t('No matches')));
       } else {
         const foldedAll = state.groupByFolder && state.projectsCollapsed && !needle;
         if (!foldedAll) {
@@ -1690,6 +2030,9 @@
             const head = el('div', 'folder-header' + (isEmptyChat() && currentFolderObj()?.path === f.path ? ' current' : ''));
             const mainBtn = el('button', 'folder-main-btn');
             mainBtn.type = 'button';
+            const fIc = el('span', 'folder-ic');
+            fIc.appendChild(svgIcon(folderIconName(f.kind), 15));
+            mainBtn.appendChild(fIc);
             mainBtn.appendChild(el('span', 'folder-name', f.name));
             if (f.kind) mainBtn.appendChild(el('span', 'stack-tag', f.kind));
             mainBtn.appendChild(el('span', 'header-spacer'));
@@ -1716,11 +2059,11 @@
           }
         }
         if (loose.length) {
-          listEl.appendChild(el('div', 'sidebar-subhead', 'Sessions without a project'));
+          listEl.appendChild(el('div', 'sidebar-subhead', t('Sessions without a project')));
           for (const c of loose) listEl.appendChild(renderChatRow(c, false, false));
         }
         if (modelHits.length) {
-          listEl.appendChild(el('div', 'sidebar-subhead', 'Models'));
+          listEl.appendChild(el('div', 'sidebar-subhead', t('Models')));
           for (const m of modelHits) {
             const r = el('button', 'drawer-row' + (selectedModelObj()?.id === m.id ? ' active' : ''));
             r.type = 'button';
@@ -1736,11 +2079,26 @@
 
     $('sb-host-name').textContent = state.computer.name || 'Computer';
     $('sb-host-sub').textContent = state.connected
-      ? `${state.agy.version ? 'agy ' + state.agy.version : 'Online'} · ${state.latencyMs}ms`
-      : (state.connecting ? 'Connecting…' : 'Offline');
+      ? `${state.agy.version ? 'agy ' + state.agy.version : t('Online')} · ${state.latencyMs}ms`
+      : (state.connecting ? t('Connecting…') : t('Offline'));
     const sbRing = $('sb-computer-ring');
     sbRing.classList.toggle('online', state.connected);
     sbRing.classList.toggle('standby', state.connecting && !state.connected);
+  }
+
+  function revealSelectedChat() {
+    const id = state.selectedChatId;
+    if (!id) return;
+    const chat = selectedChatObj();
+    if (chat?.folder && !state.openFolders.has(chat.folder)) {
+      state.openFolders.add(chat.folder);
+      setStore(LS.openFolders, JSON.stringify([...state.openFolders]));
+      renderSidebar();
+    }
+    requestAnimationFrame(() => {
+      const row = $('sidebar-list')?.querySelector(`[data-chat-id="${CSS.escape(id)}"]`);
+      if (row) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    });
   }
 
   function renderComposerNotices() {
@@ -1772,6 +2130,10 @@
       }
       dock.addEventListener('click', () => { state.planDockOpen = !state.planDockOpen; renderComposerNotices(); });
       box.appendChild(dock);
+    }
+
+    if (!state.connected && state.selectedChatId && msgs.length) {
+      box.appendChild(el('div', 'notice-banner', t('Cached offline view')));
     }
 
     if (isCurrentOpenInCli()) {
@@ -1826,7 +2188,9 @@
 
     const chat = selectedChatObj();
     const folderPath = chat?.folder || currentFolderObj()?.path;
-    input.placeholder = folderPath ? `Ask in ${baseName(folderPath)}` : 'Ask Agy';
+    input.placeholder = folderPath
+      ? (isJa() ? `${baseName(folderPath)} で質問` : `Ask in ${baseName(folderPath)}`)
+      : t('Ask Agy');
 
     const canSubmit = !openCli && !unreadable && (state.draft.trim().length > 0 || state.draftAttachments.length > 0);
     const sendBtn = $('send-btn');
@@ -2017,9 +2381,18 @@
         renderTopNotices(null);
         clearTimeout(state.availableAgainTimer);
         state.availableAgainTimer = setTimeout(() => { state.availableAgainTitle = null; renderTopNotices(null); }, 4500);
+        notifyEvent('cli_released', t('You can reply here now · ').replace(/ · $/, ''), title || t('The agy CLI session was released.'));
         loadChat(state.selectedChatId, true);
       }
       state.lastOpenInCli = nowCli;
+
+      cacheSet('workspace-meta', {
+        chats: state.chats,
+        folders: state.folders,
+        models: state.models,
+        modes: state.modes,
+        computer: state.computer,
+      });
 
       if (state.selectedChatId && !state.activeTurns.has(state.selectedChatId)) {
         const c = selectedChatObj();
@@ -2077,8 +2450,16 @@
     state.unseenOutput = false;
     const c = selectedChatObj();
     if (c?.folder) { state.currentFolderPath = c.folder; setStore(LS.folder, c.folder); }
+    if (!state.messagesByChat.get(id)?.length) {
+      const cached = await cacheGet(`chat:${id}`);
+      if (cached && Array.isArray(cached.messages) && cached.messages.length && !state.messagesByChat.get(id)?.length) {
+        state.messagesByChat.set(id, cached.messages);
+        if (cached.context) state.usageByChat.set(id, cached.context);
+      }
+    }
     state.isLoadingChat = !(state.messagesByChat.get(id)?.length);
     renderAll();
+    revealSelectedChat();
     await loadChat(id, false);
   }
 
@@ -2092,6 +2473,7 @@
       if (r.context) state.usageByChat.set(id, r.context);
       if (!state.activeTurns.has(id)) {
         state.messagesByChat.set(id, r.messages || []);
+        cacheSet(`chat:${id}`, { messages: r.messages || [], context: r.context || null, updatedAt: Date.now() });
       }
       const c = state.chats.find((x) => x.id === id);
       if (c) {
@@ -2183,7 +2565,7 @@
     const text = (rawText || '').trim();
     if (!text && !attachments.length) return;
     if (isCurrentRunning()) return;
-    if (isCurrentOpenInCli()) { showToast('Close this chat in the agy CLI to continue it here.'); return; }
+    if (isCurrentOpenInCli()) { showToast(t('Close this chat in the agy CLI to continue it here.')); return; }
 
     const chat = selectedChatObj();
     if (chat && !chat.folder) {
@@ -2282,17 +2664,22 @@
           renderSidebar();
         } else if (ev.event === 'turn.approval' && ev.approval) {
           agentMsg.approvals.push(ev.approval);
+          const subj = ev.approval.command || ev.approval.path || ev.approval.title || t('Needs your approval');
+          notifyEvent('approval', t('Needs your approval'), subj);
         } else if (ev.event === 'turn.notice' && ev.code === 'cli_touched') {
           showToast('The agy CLI opened this chat during the turn.');
         } else if (ev.event === 'turn.finished') {
           agentMsg.live = false;
           agentMsg.seconds = ev.seconds ?? null;
+          const c = turnState.chatId ? state.chats.find((x) => x.id === turnState.chatId) : null;
+          notifyEvent('finished', c?.title || 'AGY Remote', (agentMsg.text || t('Finished')).slice(0, 140));
         } else if (ev.event === 'turn.stopped') {
           agentMsg.live = false;
         } else if (ev.event === 'turn.failed') {
           agentMsg.live = false;
           const msg = ev.error?.message || ev.error?.code || 'Turn failed';
           showToast(msg);
+          notifyEvent('failed', t('Failed'), msg);
         }
         if (currentViewKey() === (turnState.chatId || turnState.key)) {
           renderTranscript();
@@ -2387,9 +2774,49 @@
     }
   }
 
+  let supportsDisplayTransition;
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit() {
+    return !!(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+  }
+
   function openModal(dlg) {
-    if (!dlg || dlg.open) return;
+    if (!dlg) return;
+    dlg.removeAttribute('data-closing');
+    if (dlg.open) return;
     dlg.showModal();
+  }
+
+  async function closeDialog(dlg) {
+    if (!dlg || !dlg.open) return;
+    if (!supportsTopLayerExit()) {
+      if (dlg.hasAttribute('data-closing')) return;
+      dlg.setAttribute('data-closing', '');
+      const anims = typeof dlg.getAnimations === 'function' ? dlg.getAnimations({ subtree: true }) : [];
+      if (anims.length > 0) {
+        await Promise.race([
+          Promise.allSettled(anims.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 400)),
+        ]);
+      }
+      if (!dlg.hasAttribute('data-closing')) return;
+      dlg.removeAttribute('data-closing');
+    }
+    if (dlg.open) dlg.close();
   }
 
   // MARK: Sheets & Popovers
@@ -2405,14 +2832,14 @@
     const title = $('dlg-model-title');
     body.replaceChildren();
     if (!state.models.length) {
-      title.textContent = 'Select model';
-      body.appendChild(el('div', 'empty-search-note', state.connected ? 'No models available' : 'Loading models…'));
+      title.textContent = t('Select model');
+      body.appendChild(el('div', 'empty-search-note', state.connected ? t('No models available') : t('Loading models…')));
       return;
     }
     const cur = selectedModelObj();
 
     if (state.modelSheetView === 'effort') {
-      title.textContent = 'Effort';
+      title.textContent = t('Effort');
       const sec = el('div', 'sheet-section');
       const grp = el('div', 'sheet-group');
       for (const e of cur?.efforts || []) {
@@ -2423,8 +2850,8 @@
         r.addEventListener('click', () => { selectEffort(e.id); renderModelSheet(); });
         grp.appendChild(r);
       }
-      sec.append(grp, el('div', 'sheet-section-footer', 'Higher effort means more thorough responses, but takes longer and uses your limits faster.'));
-      const back = el('button', 'btn-secondary', '‹ Back to models');
+      sec.append(grp, el('div', 'sheet-section-footer', t('Higher effort means more thorough responses, but takes longer and uses your limits faster.')));
+      const back = el('button', 'btn-secondary', t('‹ Back to models'));
       back.type = 'button';
       back.addEventListener('click', () => { state.modelSheetView = 'main'; renderModelSheet(); });
       body.append(sec, back);
@@ -2437,31 +2864,31 @@
     const others = state.models.filter((m) => !featuredIds.has(m.id));
 
     if (state.modelSheetView === 'more') {
-      title.textContent = 'More models';
+      title.textContent = t('More models');
       const grp = el('div', 'sheet-group');
       for (const m of others) {
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
         r.append(el('span', 'sheet-row-main', m.name));
         if (m.id === cur?.id) r.append(svgIcon('check', 16, 'sheet-row-check'));
-        r.addEventListener('click', () => { selectModel(m.id); $('dlg-model').close(); });
+        r.addEventListener('click', () => { selectModel(m.id); closeDialog($('dlg-model')); });
         grp.appendChild(r);
       }
-      const back = el('button', 'btn-secondary', '‹ Back');
+      const back = el('button', 'btn-secondary', t('‹ Back'));
       back.type = 'button';
       back.addEventListener('click', () => { state.modelSheetView = 'main'; renderModelSheet(); });
       body.append(grp, back);
       return;
     }
 
-    title.textContent = 'Select model';
+    title.textContent = t('Select model');
     const grp = el('div', 'sheet-group');
     for (const m of featured) {
       const r = el('button', 'sheet-row clickable');
       r.type = 'button';
       r.append(el('span', 'sheet-row-main', m.name));
       if (m.id === cur?.id) r.append(svgIcon('check', 16, 'sheet-row-check'));
-      r.addEventListener('click', () => { selectModel(m.id); $('dlg-model').close(); });
+      r.addEventListener('click', () => { selectModel(m.id); closeDialog($('dlg-model')); });
       grp.appendChild(r);
     }
     body.appendChild(grp);
@@ -2471,7 +2898,7 @@
       const effBtn = el('button', 'sheet-row clickable');
       effBtn.type = 'button';
       const curEff = cur.efforts.find((e) => e.id === state.selectedEffort);
-      effBtn.append(el('span', 'sheet-row-main', 'Effort'), el('span', 'sheet-row-val', curEff ? effortDisplayName(curEff.id, curEff.name) : ''), svgIcon('chevronRight', 15, 'sheet-row-val'));
+      effBtn.append(el('span', 'sheet-row-main', t('Effort')), el('span', 'sheet-row-val', curEff ? effortDisplayName(curEff.id, curEff.name) : ''), svgIcon('chevronRight', 15, 'sheet-row-val'));
       effBtn.addEventListener('click', () => { state.modelSheetView = 'effort'; renderModelSheet(); });
       effGrp.appendChild(effBtn);
       body.appendChild(effGrp);
@@ -2481,7 +2908,7 @@
       const moreGrp = el('div', 'sheet-group');
       const moreBtn = el('button', 'sheet-row clickable');
       moreBtn.type = 'button';
-      moreBtn.append(el('span', 'sheet-row-main', 'More models'), svgIcon('chevronRight', 15, 'sheet-row-val'));
+      moreBtn.append(el('span', 'sheet-row-main', t('More models')), svgIcon('chevronRight', 15, 'sheet-row-val'));
       moreBtn.addEventListener('click', () => { state.modelSheetView = 'more'; renderModelSheet(); });
       moreGrp.appendChild(moreBtn);
       body.appendChild(moreGrp);
@@ -2499,7 +2926,7 @@
     body.replaceChildren();
 
     const ctxSec = el('div', 'sheet-section');
-    ctxSec.appendChild(el('div', 'sheet-section-title', 'Context'));
+    ctxSec.appendChild(el('div', 'sheet-section-title', t('Context')));
     const ctxGrp = el('div', 'sheet-group');
     const usage = state.selectedChatId ? state.usageByChat.get(state.selectedChatId) : null;
     if (usage && usage.size > 0) {
@@ -2507,22 +2934,22 @@
       const tint = frac > 0.9 ? 'var(--red)' : frac > 0.75 ? 'var(--amber)' : 'var(--primary)';
       const row = el('div', 'usage-row');
       const top = el('div', 'usage-top');
-      top.append(el('span', '', 'Used'), el('strong', '', `${Math.round(frac * 100)}%`));
+      top.append(el('span', '', t('Used')), el('strong', '', `${Math.round(frac * 100)}%`));
       const track = el('div', 'usage-track');
       const fill = el('div', 'usage-fill');
       fill.style.width = `${Math.round(frac * 100)}%`;
       fill.style.background = tint;
       track.appendChild(fill);
-      row.append(top, track, el('div', 'usage-caption', `${compactNum(usage.used)} of ${compactNum(usage.size)} tokens`));
+      row.append(top, track, el('div', 'usage-caption', `${compactNum(usage.used)} / ${compactNum(usage.size)} tokens`));
       ctxGrp.appendChild(row);
     } else {
-      ctxGrp.appendChild(el('div', 'sheet-row', 'Open a chat to see how much of the context window it uses.'));
+      ctxGrp.appendChild(el('div', 'sheet-row', t('Open a chat to see how much of the context window it uses.')));
     }
     ctxSec.appendChild(ctxGrp);
     body.appendChild(ctxSec);
 
     const limSec = el('div', 'sheet-section');
-    limSec.appendChild(el('div', 'sheet-section-title', 'Plan limits remaining'));
+    limSec.appendChild(el('div', 'sheet-section-title', t('Plan limits remaining')));
     const limGrp = el('div', 'sheet-group');
     if (state.quota?.limits?.length) {
       for (const l of state.quota.limits) {
@@ -2541,11 +2968,11 @@
       }
       if (state.quota.credits !== null && state.quota.credits !== undefined) {
         const r = el('div', 'sheet-row');
-        r.append(el('span', 'sheet-row-main', 'AI credits'), el('span', 'sheet-row-val', String(state.quota.credits)));
+        r.append(el('span', 'sheet-row-main', t('AI credits')), el('span', 'sheet-row-val', String(state.quota.credits)));
         limGrp.appendChild(r);
       }
     } else {
-      limGrp.appendChild(el('div', 'sheet-row', 'Checking your limits…'));
+      limGrp.appendChild(el('div', 'sheet-row', t('Checking your limits…')));
     }
     limSec.appendChild(limGrp);
     body.appendChild(limSec);
@@ -2566,22 +2993,22 @@
       return b;
     };
     tiles.append(
-      mkTile('camera', 'Camera', 'var(--brand-sky)', () => { $('dlg-add').close(); $('input-camera').click(); }),
-      mkTile('photo', 'Photos', 'var(--brand-violet)', () => { $('dlg-add').close(); $('input-photos').click(); }),
-      mkTile('folder', 'Files', 'var(--green)', () => { $('dlg-add').close(); $('input-files').click(); }),
-      mkTile('clipboard', 'Paste', 'var(--amber)', () => { $('dlg-add').close(); pasteFromClipboard(); })
+      mkTile('camera', t('Camera'), 'var(--brand-sky)', () => { $('dlg-add').close(); $('input-camera').click(); }),
+      mkTile('photo', t('Photos'), 'var(--brand-violet)', () => { $('dlg-add').close(); $('input-photos').click(); }),
+      mkTile('folder', t('Files'), 'var(--green)', () => { $('dlg-add').close(); $('input-files').click(); }),
+      mkTile('clipboard', t('Paste'), 'var(--amber)', () => { $('dlg-add').close(); pasteFromClipboard(); })
     );
     body.appendChild(tiles);
 
     const ctxSec = el('div', 'sheet-section');
-    ctxSec.appendChild(el('div', 'sheet-section-title', 'Agy Context & Tools'));
+    ctxSec.appendChild(el('div', 'sheet-section-title', t('Agy Context & Tools')));
     const grp = el('div', 'sheet-group');
     const wsBtn = el('button', 'sheet-row clickable');
     wsBtn.type = 'button';
     const wsIc = el('span', 'sheet-row-icon');
     wsIc.appendChild(svgIcon('at', 16));
     const wsMain = el('span', 'sheet-row-main');
-    wsMain.append(el('span', '', 'Workspace File Context'), el('span', 'sheet-row-sub', currentFolderObj() ? `Attach files from ${currentFolderObj().name}` : 'Attach files from your computer'));
+    wsMain.append(el('span', '', t('Workspace File Context')), el('span', 'sheet-row-sub', currentFolderObj() ? (isJa() ? `${currentFolderObj().name} のファイルを添付` : `Attach files from ${currentFolderObj().name}`) : (isJa() ? 'PC のファイルを添付' : 'Attach files from your computer')));
     wsBtn.append(wsIc, wsMain, svgIcon('chevronRight', 15, 'sheet-row-val'));
     wsBtn.addEventListener('click', () => { $('dlg-add').close(); openWorkspaceFilePicker(); });
     grp.appendChild(wsBtn);
@@ -2592,7 +3019,7 @@
       const cmdIc = el('span', 'sheet-row-icon');
       cmdIc.appendChild(svgIcon('slash', 16));
       const cmdMain = el('span', 'sheet-row-main');
-      cmdMain.append(el('span', '', 'Slash Commands & Skills'), el('span', 'sheet-row-sub', `${state.commands.length} commands & skills from connected agy`));
+      cmdMain.append(el('span', '', t('Slash Commands & Skills')), el('span', 'sheet-row-sub', isJa() ? `${state.commands.length} 件のコマンド・スキル` : `${state.commands.length} commands & skills from connected agy`));
       cmdBtn.append(cmdIc, cmdMain, svgIcon('chevronRight', 15, 'sheet-row-val'));
       cmdBtn.addEventListener('click', () => { $('dlg-add').close(); openSlashCommandPicker(); });
       grp.appendChild(cmdBtn);
@@ -2602,7 +3029,7 @@
 
     if (state.commands.length) {
       const qSec = el('div', 'sheet-section');
-      qSec.appendChild(el('div', 'sheet-section-title', 'Quick Commands'));
+      qSec.appendChild(el('div', 'sheet-section-title', t('Quick Commands')));
       const row = el('div', 'quick-cmd-row');
       for (const c of state.commands.slice(0, 9)) {
         const p = el('button', 'quick-cmd-pill', '/' + c.name);
@@ -2816,7 +3243,7 @@
         r.append(el('span', 'sheet-row-main', k), el('span', 'sheet-row-val', v));
         g1.appendChild(r);
       };
-      fact('Name', state.computer.name);
+      fact(t('Name'), state.computer.name);
       fact('Hardware', state.computer.model);
       fact('OS', state.computer.os);
       fact('agy', state.agy.version);
@@ -2824,28 +3251,104 @@
       sec1.appendChild(g1);
 
       const sec2 = el('div', 'sheet-section');
-      sec2.appendChild(el('div', 'sheet-section-title', 'Connection'));
+      sec2.appendChild(el('div', 'sheet-section-title', t('Connection')));
       const g2 = el('div', 'sheet-group');
-      const r1 = el('div', 'sheet-row'); r1.append(el('span', 'sheet-row-main', 'Status'), el('span', 'sheet-row-val', state.connected ? 'Online' : 'Offline'));
-      const r2 = el('div', 'sheet-row'); r2.append(el('span', 'sheet-row-main', 'Transport'), el('span', 'sheet-row-val', location.protocol === 'https:' ? 'HTTPS (PWA)' : 'HTTP'));
-      const r3 = el('div', 'sheet-row'); r3.append(el('span', 'sheet-row-main', 'Latency'), el('span', 'sheet-row-val', `${state.latencyMs} ms`));
+      const r1 = el('div', 'sheet-row'); r1.append(el('span', 'sheet-row-main', t('Status')), el('span', 'sheet-row-val', state.connected ? t('Online') : t('Offline')));
+      const r2 = el('div', 'sheet-row'); r2.append(el('span', 'sheet-row-main', t('Transport')), el('span', 'sheet-row-val', location.protocol === 'https:' ? 'HTTPS (PWA)' : 'HTTP'));
+      const r3 = el('div', 'sheet-row'); r3.append(el('span', 'sheet-row-main', t('Latency')), el('span', 'sheet-row-val', `${state.latencyMs} ms`));
       g2.append(r1, r2, r3);
       sec2.appendChild(g2);
 
-      const refreshBtn = el('button', 'btn-secondary', 'Refresh Now');
+      const refreshBtn = el('button', 'btn-secondary', t('Refresh Now'));
       refreshBtn.type = 'button';
       refreshBtn.addEventListener('click', async () => { await sync(true); renderSettingsSheet(); showToast(`${state.computer.name} · ${state.latencyMs}ms`); });
       body.append(sec1, sec2, refreshBtn);
       return;
     }
 
+    if (state.settingsPage === 'notifications') {
+      title.textContent = t('Notifications');
+      const supported = 'Notification' in window;
+      const mSec = el('div', 'sheet-section');
+      const mGrp = el('div', 'sheet-group');
+      const mRow = el('label', 'sheet-row');
+      const mChk = el('input', 'toggle-switch');
+      mChk.type = 'checkbox';
+      mChk.checked = state.notifyEnabled && supported && Notification.permission === 'granted';
+      mChk.disabled = !supported;
+      mChk.addEventListener('change', async () => {
+        if (!supported) return;
+        if (mChk.checked) {
+          const perm = await Notification.requestPermission().catch(() => 'denied');
+          state.notifyEnabled = perm === 'granted';
+          if (perm !== 'granted') showToast(t('Notifications are not supported in this browser.'));
+        } else {
+          state.notifyEnabled = false;
+        }
+        setStore(LS.notifyOn, String(state.notifyEnabled));
+        renderSettingsSheet();
+      });
+      mRow.append(el('span', 'sheet-row-main', t('Allow Notifications')), mChk);
+      mGrp.appendChild(mRow);
+      mSec.append(mGrp, el('div', 'sheet-section-footer', supported ? t('Notifications are delivered via the browser while this PWA is open or in background.') : t('Notifications are not supported in this browser.')));
+      body.appendChild(mSec);
+
+      if (state.notifyEnabled && supported && Notification.permission === 'granted') {
+        const kSec = el('div', 'sheet-section');
+        kSec.appendChild(el('div', 'sheet-section-title', t('Notify Me When')));
+        const kGrp = el('div', 'sheet-group');
+        const kinds = [
+          ['finished', t('Finished')],
+          ['failed', t('Failed')],
+          ['approval', t('Needs Approval')],
+          ['cli_released', t('agy CLI session released')],
+        ];
+        for (const [id, lbl] of kinds) {
+          const row = el('label', 'sheet-row');
+          const chk = el('input', 'toggle-switch');
+          chk.type = 'checkbox';
+          chk.checked = state.notifyKinds.has(id);
+          chk.addEventListener('change', () => {
+            if (chk.checked) state.notifyKinds.add(id);
+            else state.notifyKinds.delete(id);
+            setStore(LS.notifyKinds, JSON.stringify([...state.notifyKinds]));
+          });
+          row.append(el('span', 'sheet-row-main', lbl), chk);
+          kGrp.appendChild(row);
+        }
+        kSec.appendChild(kGrp);
+        body.appendChild(kSec);
+      }
+      return;
+    }
+
+    if (state.settingsPage === 'licenses') {
+      title.textContent = t('License');
+      const appSec = el('div', 'sheet-section');
+      const appGrp = el('div', 'sheet-group');
+      const r0 = el('div', 'sheet-row');
+      r0.append(el('span', 'sheet-row-main', 'AGY Remote'), el('span', 'sheet-row-val', 'AGPL-3.0-only'));
+      appGrp.appendChild(r0);
+      appGrp.appendChild(el('pre', 'license-pre',
+        'AGY Remote is free software licensed under the GNU Affero General Public License v3.0 (AGPL-3.0-only).\n\n' +
+        'Bundled server & runtime components:\n' +
+        '• axum / tokio / tokio-stream — MIT\n' +
+        '• iroh / n0-mainline — Apache-2.0 / MIT\n' +
+        '• serde / serde_json / clap / reqwest — Apache-2.0 / MIT\n' +
+        '• chacha20poly1305 / sha2 / rand — Apache-2.0 / MIT\n' +
+        '• qrcode — Apache-2.0 / MIT'));
+      appSec.appendChild(appGrp);
+      body.appendChild(appSec);
+      return;
+    }
+
     if (state.settingsPage === 'appearance') {
-      title.textContent = 'Appearance';
+      title.textContent = t('Appearance');
       const tSec = el('div', 'sheet-section');
-      tSec.appendChild(el('div', 'sheet-section-title', 'Theme'));
+      tSec.appendChild(el('div', 'sheet-section-title', t('Theme')));
       const tGrp = el('div', 'sheet-group');
-      const sysLabel = `System (Currently ${darkMedia.matches ? 'Dark' : 'Light'})`;
-      for (const [val, lbl] of [['system', sysLabel], ['dark', 'Dark'], ['light', 'Light']]) {
+      const sysLabel = `${t('System')} (${darkMedia.matches ? t('Dark') : t('Light')})`;
+      for (const [val, lbl] of [['system', sysLabel], ['dark', t('Dark')], ['light', t('Light')]]) {
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
         r.append(el('span', 'sheet-row-main', lbl));
@@ -2855,23 +3358,43 @@
       }
       tSec.appendChild(tGrp);
 
+      const lSec = el('div', 'sheet-section');
+      lSec.appendChild(el('div', 'sheet-section-title', t('Language')));
+      const lGrp = el('div', 'sheet-group');
+      for (const [val, lbl] of [['system', t('System')], ['ja', '日本語'], ['en', 'English']]) {
+        const r = el('button', 'sheet-row clickable');
+        r.type = 'button';
+        r.append(el('span', 'sheet-row-main', lbl));
+        if (state.lang === val) r.append(svgIcon('check', 16, 'sheet-row-check'));
+        r.addEventListener('click', () => {
+          state.lang = val;
+          setStore(LS.lang, val);
+          applyStaticLocale();
+          renderAll();
+          renderSettingsSheet();
+        });
+        lGrp.appendChild(r);
+      }
+      lSec.appendChild(lGrp);
+
       const iSec = el('div', 'sheet-section');
-      iSec.appendChild(el('div', 'sheet-section-title', 'Thinking Indicator'));
+      iSec.appendChild(el('div', 'sheet-section-title', t('Thinking Indicator')));
       const iGrp = el('div', 'sheet-group');
       for (const s of THINKING_STYLES) {
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
-        r.append(createThinkingIndicator(20, s.id), el('span', 'sheet-row-main', s.title));
+        r.append(createThinkingIndicator(20, s.id, `preview:${s.id}`), el('span', 'sheet-row-main', s.id === 'random' ? t('Random') : s.title));
         if (state.thinkingStyle === s.id) r.append(svgIcon('check', 16, 'sheet-row-check'));
         r.addEventListener('click', () => {
           state.thinkingStyle = s.id;
+          state.rolledThinkingByKey.clear();
           setStore(LS.thinking, s.id);
           renderSettingsSheet();
         });
         iGrp.appendChild(r);
       }
-      iSec.append(iGrp, el('div', 'sheet-section-footer', 'Random picks a different shape each time the agent starts thinking.'));
-      body.append(tSec, iSec);
+      iSec.append(iGrp, el('div', 'sheet-section-footer', t('Random picks a different shape each time the agent starts thinking.')));
+      body.append(tSec, lSec, iSec);
       return;
     }
 
@@ -2881,31 +3404,38 @@
       return s;
     };
 
-    title.textContent = 'Settings';
+    title.textContent = t('Settings');
     const hostGrp = el('div', 'sheet-group');
     const hostRow = el('button', 'sheet-row clickable');
     hostRow.type = 'button';
     const hm = el('span', 'sheet-row-main');
-    hm.append(el('span', '', state.computer.name || 'Computer'), el('span', 'sheet-row-sub', state.connected ? `Online · ${state.latencyMs} ms` : 'Offline'));
+    hm.append(el('span', '', state.computer.name || 'Computer'), el('span', 'sheet-row-sub', state.connected ? `${t('Online')} · ${state.latencyMs} ms` : t('Offline')));
     hostRow.append(mkSettingIcon('computer'), hm, svgIcon('chevronRight', 15, 'sheet-row-val'));
     hostRow.addEventListener('click', () => { state.settingsPage = 'computer'; renderSettingsSheet(); });
     hostGrp.appendChild(hostRow);
 
     const prefGrp = el('div', 'sheet-group');
+    const notifRow = el('button', 'sheet-row clickable');
+    notifRow.type = 'button';
+    const notifOn = state.notifyEnabled && 'Notification' in window && Notification.permission === 'granted';
+    notifRow.append(mkSettingIcon('bell'), el('span', 'sheet-row-main', t('Notifications')), el('span', 'sheet-row-val', notifOn ? t('On') : t('Off')), svgIcon('chevronRight', 15, 'sheet-row-val'));
+    notifRow.addEventListener('click', () => { state.settingsPage = 'notifications'; renderSettingsSheet(); });
+    prefGrp.appendChild(notifRow);
+
     const appRow = el('button', 'sheet-row clickable');
     appRow.type = 'button';
-    const themeLabel = state.theme === 'dark' ? 'Dark' : state.theme === 'light' ? 'Light' : 'System';
-    appRow.append(mkSettingIcon('contrast'), el('span', 'sheet-row-main', 'Appearance'), el('span', 'sheet-row-val', themeLabel), svgIcon('chevronRight', 15, 'sheet-row-val'));
+    const themeLabel = state.theme === 'dark' ? t('Dark') : state.theme === 'light' ? t('Light') : t('System');
+    appRow.append(mkSettingIcon('contrast'), el('span', 'sheet-row-main', t('Appearance')), el('span', 'sheet-row-val', themeLabel), svgIcon('chevronRight', 15, 'sheet-row-val'));
     appRow.addEventListener('click', () => { state.settingsPage = 'appearance'; renderSettingsSheet(); });
     prefGrp.appendChild(appRow);
 
     const chatSec = el('div', 'sheet-section');
-    chatSec.appendChild(el('div', 'sheet-section-title', 'Chat'));
+    chatSec.appendChild(el('div', 'sheet-section-title', t('Chat')));
     const chatGrp = el('div', 'sheet-group');
     if (state.models.length) {
       const mRow = el('button', 'sheet-row clickable');
       mRow.type = 'button';
-      mRow.append(mkSettingIcon('sparkles'), el('span', 'sheet-row-main', 'Model'), el('span', 'sheet-row-val', selectedModelObj()?.name || ''), svgIcon('chevronRight', 15, 'sheet-row-val'));
+      mRow.append(mkSettingIcon('sparkles'), el('span', 'sheet-row-main', t('Model')), el('span', 'sheet-row-val', selectedModelObj()?.name || ''), svgIcon('chevronRight', 15, 'sheet-row-val'));
       mRow.addEventListener('click', () => { $('dlg-settings').close(); openModelSheet(); });
       chatGrp.appendChild(mRow);
     }
@@ -2921,26 +3451,45 @@
         sel.appendChild(o);
       }
       sel.addEventListener('change', () => { selectMode(sel.value); renderSettingsSheet(); });
-      modeRow.append(mkSettingIcon('sliders'), el('span', 'sheet-row-main', 'Mode'), sel);
+      modeRow.append(mkSettingIcon('sliders'), el('span', 'sheet-row-main', t('Mode')), sel);
       chatGrp.appendChild(modeRow);
     }
     chatSec.appendChild(chatGrp);
     if (selectedModeObj()?.description) chatSec.appendChild(el('div', 'sheet-section-footer', selectedModeObj().description));
 
     const aboutSec = el('div', 'sheet-section');
-    aboutSec.appendChild(el('div', 'sheet-section-title', 'About'));
+    aboutSec.appendChild(el('div', 'sheet-section-title', t('About')));
     const aboutGrp = el('div', 'sheet-group');
     const vRow = el('div', 'sheet-row');
-    vRow.append(mkSettingIcon('info'), el('span', 'sheet-row-main', 'Version'), el('span', 'sheet-row-val', `PWA · ${state.connector.version || 'dev'}`));
+    vRow.append(mkSettingIcon('info'), el('span', 'sheet-row-main', t('Version')), el('span', 'sheet-row-val', `PWA · ${state.connector.version || 'dev'}`));
     aboutGrp.appendChild(vRow);
+
+    const licRow = el('button', 'sheet-row clickable');
+    licRow.type = 'button';
+    licRow.append(mkSettingIcon('doc'), el('span', 'sheet-row-main', t('License')), el('span', 'sheet-row-val', 'AGPL-3.0'), svgIcon('chevronRight', 15, 'sheet-row-val'));
+    licRow.addEventListener('click', () => { state.settingsPage = 'licenses'; renderSettingsSheet(); });
+    aboutGrp.appendChild(licRow);
+
+    const srcRow = el('button', 'sheet-row clickable');
+    srcRow.type = 'button';
+    srcRow.append(mkSettingIcon('code'), el('span', 'sheet-row-main', t('Source Code')), el('span', 'sheet-row-val', 'GitHub'), svgIcon('externalLink', 14, 'sheet-row-val'));
+    srcRow.addEventListener('click', () => window.open('https://github.com/NarYuki/agy-remote', '_blank', 'noopener,noreferrer'));
+    aboutGrp.appendChild(srcRow);
+
+    const privRow = el('button', 'sheet-row clickable');
+    privRow.type = 'button';
+    privRow.append(mkSettingIcon('shieldCheck'), el('span', 'sheet-row-main', t('Privacy Policy')), svgIcon('externalLink', 14, 'sheet-row-val'));
+    privRow.addEventListener('click', () => window.open('https://n4t.su/agy/privacy', '_blank', 'noopener,noreferrer'));
+    aboutGrp.appendChild(privRow);
     aboutSec.appendChild(aboutGrp);
 
     const resetGrp = el('div', 'sheet-group');
     const logoutBtn = el('button', 'sheet-row clickable destructive');
     logoutBtn.type = 'button';
-    logoutBtn.append(mkSettingIcon('logout'), el('span', 'sheet-row-main', 'Sign Out & Clear Local Preferences'));
+    logoutBtn.append(mkSettingIcon('logout'), el('span', 'sheet-row-main', t('Sign Out & Clear Local Preferences')));
     logoutBtn.addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' }).catch(() => {});
+      await cacheClearAll();
       try { localStorage.clear(); } catch {}
       $('dlg-settings').close();
       location.reload();
@@ -3042,6 +3591,7 @@
     }
     drawerScroller.scrollTo({ left: 0, behavior: 'auto' });
     setTimeout(() => { drawerOpening = false; }, 180);
+    revealSelectedChat();
     sync(false);
   }
 
@@ -3097,16 +3647,56 @@
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !wideMedia.matches && drawer.hasAttribute('aria-modal')) {
       closeDrawer();
+      return;
+    }
+    if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'k') {
+        e.preventDefault();
+        openGlobalSearch();
+      } else if (k === 'n') {
+        e.preventDefault();
+        startNewChat(currentFolderObj()?.path || null);
+      }
     }
   });
+
+  // Left-edge swipe to open drawer on mobile
+  let edgeTouch = null;
+  mainEl.addEventListener('touchstart', (e) => {
+    if (wideMedia.matches || drawer.hasAttribute('aria-modal') || e.touches.length !== 1) return;
+    const t0 = e.touches[0];
+    if (t0.clientX <= 26) edgeTouch = { x: t0.clientX, y: t0.clientY, triggered: false };
+    else edgeTouch = null;
+  }, { passive: true });
+  mainEl.addEventListener('touchmove', (e) => {
+    if (!edgeTouch || edgeTouch.triggered || e.touches.length !== 1) return;
+    const t1 = e.touches[0];
+    const dx = t1.clientX - edgeTouch.x;
+    const dy = t1.clientY - edgeTouch.y;
+    if (dx > 42 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+      edgeTouch.triggered = true;
+      openDrawer();
+    } else if (Math.abs(dy) > 30 && Math.abs(dy) > Math.abs(dx)) {
+      edgeTouch = null;
+    }
+  }, { passive: true });
+  mainEl.addEventListener('touchend', () => { edgeTouch = null; }, { passive: true });
+  mainEl.addEventListener('touchcancel', () => { edgeTouch = null; }, { passive: true });
 
   // MARK: Dialog closedby fallback & returnValue reset
   function initDialogs() {
     const dialogs = document.querySelectorAll('dialog');
     for (const d of dialogs) {
-      d.addEventListener('close', () => { d.returnValue = ''; });
+      d.addEventListener('close', () => { d.removeAttribute('data-closing'); d.returnValue = ''; });
+      d.addEventListener('cancel', (e) => {
+        if (!supportsTopLayerExit()) {
+          e.preventDefault();
+          closeDialog(d);
+        }
+      });
       for (const btn of d.querySelectorAll('[data-close-dialog]')) {
-        btn.addEventListener('click', () => d.close());
+        btn.addEventListener('click', () => closeDialog(d));
       }
     }
     if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -3117,7 +3707,7 @@
       for (const d of document.querySelectorAll('dialog[closedby="any"]')) {
         let downOut = false;
         d.addEventListener('pointerdown', (e) => { downOut = d.open && e.target === d && outside(e, d); });
-        d.addEventListener('pointerup', (e) => { if (downOut && d.open && e.target === d && outside(e, d)) d.close(); downOut = false; });
+        d.addEventListener('pointerup', (e) => { if (downOut && d.open && e.target === d && outside(e, d)) closeDialog(d); downOut = false; });
       }
     }
   }
@@ -3216,8 +3806,10 @@
   });
 
   // MARK: Wire UI events
+  applyStaticLocale();
   initDialogs();
   syncDrawerRole();
+  hydrateFromCache();
 
   openBtn.addEventListener('click', openDrawer);
   $('drawer-close').addEventListener('click', () => {
@@ -3256,10 +3848,10 @@
   $('sb-model-btn').addEventListener('click', () => { closeDrawerImmediate(); openModelSheet(); });
   $('sb-sort-btn').addEventListener('click', (e) => {
     showMenuPopover($('sort-popover'), e.currentTarget, [
-      { label: 'Recently used', checked: state.folderSort === 'recent', onClick: () => { state.folderSort = 'recent'; setStore(LS.sort, 'recent'); renderSidebar(); } },
-      { label: 'Name', checked: state.folderSort === 'name', onClick: () => { state.folderSort = 'name'; setStore(LS.sort, 'name'); renderSidebar(); } },
+      { label: t('Recently used'), checked: state.folderSort === 'recent', onClick: () => { state.folderSort = 'recent'; setStore(LS.sort, 'recent'); renderSidebar(); } },
+      { label: t('Name'), checked: state.folderSort === 'name', onClick: () => { state.folderSort = 'name'; setStore(LS.sort, 'name'); renderSidebar(); } },
       { sep: true },
-      { label: 'Show all chats', checked: !state.groupByFolder, onClick: () => { state.groupByFolder = !state.groupByFolder; setStore(LS.flat, String(!state.groupByFolder)); renderSidebar(); } },
+      { label: t('Show all chats'), checked: !state.groupByFolder, onClick: () => { state.groupByFolder = !state.groupByFolder; setStore(LS.flat, String(!state.groupByFolder)); renderSidebar(); } },
     ]);
   });
   $('sb-collapse-btn').addEventListener('click', () => {
@@ -3283,10 +3875,10 @@
     }));
     items.push(
       { sep: true },
-      { label: 'New chat', onClick: () => startNewChat(currentFolderObj()?.path || null) },
-      { label: 'Search', onClick: openGlobalSearch },
-      { label: 'Usage', onClick: openUsageSheet },
-      { label: 'Settings', onClick: () => openSettingsSheet('root') }
+      { label: t('New chat'), onClick: () => startNewChat(currentFolderObj()?.path || null) },
+      { label: t('Search'), onClick: openGlobalSearch },
+      { label: t('Usage'), onClick: openUsageSheet },
+      { label: t('Settings'), onClick: () => openSettingsSheet('root') }
     );
     showMenuPopover($('more-popover'), e.currentTarget, items);
   });
