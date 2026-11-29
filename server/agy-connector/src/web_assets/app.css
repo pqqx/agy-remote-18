@@ -891,6 +891,14 @@ button {
   color: color-mix(in srgb, var(--on-surface) 92%, transparent);
   transition: opacity 140ms ease, transform 140ms ease;
 }
+.recent-ic {
+  color: var(--on-surface-muted);
+  flex-shrink: 0;
+}
+.ic {
+  display: inline-block;
+  flex-shrink: 0;
+}
 .recent-chat-row:active {
   opacity: 0.55;
   transform: scale(0.985);

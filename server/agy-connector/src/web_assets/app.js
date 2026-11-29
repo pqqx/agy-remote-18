@@ -127,6 +127,91 @@
     return n;
   };
 
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const ICON_PATHS = {
+    sparkles: [['path', 'M12 3l1.9 5.3L19 10l-5.1 1.7L12 17l-1.9-5.3L5 10l5.1-1.7L12 3zM18.5 15l.9 2.6L22 18.5l-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z']],
+    bolt: [['path', 'M13 2L4 14h7l-1 8 9-12h-7l1-8z']],
+    checklist: [['path', 'M9 6h11M9 12h11M9 18h11M4 6l1.5 1.5L7.5 5M4 12l1.5 1.5L7.5 11M4 18l1.5 1.5L7.5 17']],
+    sliders: [['path', 'M4 6h16M4 12h16M4 18h16'], ['circle', '9,6,2'], ['circle', '15,12,2'], ['circle', '11,18,2']],
+    pencil: [['path', 'M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5z']],
+    shield: [['path', 'M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z']],
+    doc: [['path', 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8l-5-5zM14 3v5h5']],
+    trash: [['path', 'M3 6h18M8 6V4h8v2M6 6l1 14a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-14M10 11v6M14 11v6']],
+    arrowRight: [['path', 'M5 12h14M13 6l6 6-6 6']],
+    search: [['circle', '11,11,7'], ['path', 'M20 20l-3.5-3.5']],
+    terminal: [['path', 'M4 17l6-5-6-5M12 19h8']],
+    globe: [['circle', '12,12,9'], ['path', 'M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18']],
+    think: [['circle', '12,12,8'], ['path', 'M12 8v4l2.5 2.5']],
+    tool: [['path', 'M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.3 2.3-2.1-2.1 2.4-2.2z']],
+    alert: [['circle', '12,12,9'], ['path', 'M12 8v5M12 16h.01']],
+    check: [['path', 'M5 12.5l4.5 4.5L19 7.5']],
+    checkCircle: [['circle', '12,12,9'], ['path', 'M8.5 12.5l2.3 2.3 4.7-5']],
+    circleDot: [['circle', '12,12,9'], ['circle', '12,12,3.2', true]],
+    circleEmpty: [['circle', '12,12,9']],
+    clock: [['circle', '12,12,9'], ['path', 'M12 7v5l3 2']],
+    skip: [['path', 'M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5']],
+    xmark: [['path', 'M6 6l12 12M18 6L6 18']],
+    question: [['circle', '12,12,9'], ['path', 'M9.5 9.5a2.6 2.6 0 0 1 5 .8c0 1.7-2.5 2.2-2.5 3.7M12 17h.01']],
+    copy: [['rect', '9,9,11,11,2'], ['path', 'M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1']],
+    share: [['path', 'M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7']],
+    retry: [['path', 'M21 12a9 9 0 1 1-2.64-6.36L21 8M21 3v5h-5']],
+    history: [['path', 'M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2']],
+    camera: [['path', 'M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z'], ['circle', '12,14,3.5']],
+    photo: [['rect', '3,4,18,16,2.5'], ['circle', '8.5,9.5,1.5', true], ['path', 'M21 16l-5-5-6 6-2-2-5 5']],
+    folder: [['path', 'M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z']],
+    clipboard: [['rect', '5,4,14,17,2'], ['path', 'M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1M9 11h6M9 15h4']],
+    at: [['circle', '12,12,4'], ['path', 'M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-4 7.5']],
+    slash: [['path', 'M15 4L9 20']],
+    chat: [['path', 'M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 20l1.1-4.8A8.4 8.4 0 0 1 3.5 11.5 8.5 8.5 0 0 1 12 3a8.5 8.5 0 0 1 9 8.5z']],
+    computer: [['rect', '3,4,18,12,2'], ['path', 'M8 20h8M12 16v4']],
+    contrast: [['circle', '12,12,9'], ['path', 'M12 3a9 9 0 0 1 0 18z', true]],
+    info: [['circle', '12,12,9'], ['path', 'M12 11v5M12 8h.01']],
+    logout: [['path', 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9']],
+    chevronRight: [['path', 'M9 6l6 6-6 6']],
+    chevronDown: [['path', 'M6 9l6 6 6-6']],
+    chevronUp: [['path', 'M6 15l6-6 6 6']],
+    plus: [['path', 'M12 5v14M5 12h14']],
+  };
+
+  function svgIcon(name, size = 18, extraClass = '') {
+    const svg = document.createElementNS(SVG_NS, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    svg.setAttribute('width', String(size));
+    svg.setAttribute('height', String(size));
+    svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('class', extraClass ? `ic ${extraClass}` : 'ic');
+    for (const [kind, spec, filled] of ICON_PATHS[name] || ICON_PATHS.tool) {
+      const node = document.createElementNS(SVG_NS, kind);
+      if (kind === 'path') {
+        node.setAttribute('d', spec);
+      } else if (kind === 'circle') {
+        const [cx, cy, r] = spec.split(',');
+        node.setAttribute('cx', cx);
+        node.setAttribute('cy', cy);
+        node.setAttribute('r', r);
+      } else if (kind === 'rect') {
+        const [x, y, w, h, rx] = spec.split(',');
+        node.setAttribute('x', x);
+        node.setAttribute('y', y);
+        node.setAttribute('width', w);
+        node.setAttribute('height', h);
+        node.setAttribute('rx', rx);
+      }
+      if (filled) {
+        node.setAttribute('fill', 'currentColor');
+        node.setAttribute('stroke', 'none');
+      } else {
+        node.setAttribute('fill', 'none');
+        node.setAttribute('stroke', 'currentColor');
+        node.setAttribute('stroke-width', '1.85');
+        node.setAttribute('stroke-linecap', 'round');
+        node.setAttribute('stroke-linejoin', 'round');
+      }
+      svg.appendChild(node);
+    }
+    return svg;
+  }
+
   const darkMedia = window.matchMedia('(prefers-color-scheme: dark)');
   const wideMedia = window.matchMedia('(min-width: 900px)');
 
@@ -1030,9 +1115,9 @@
     return pieces.length ? pieces.join(', ') : 'Thought';
   }
 
-  function stepGlyph(kind) {
-    const map = { read: '📄', edit: '✎', delete: '⌫', move: '→', search: '⌕', run: '>_', fetch: '🌐', think: '◌' };
-    return map[kind] || '•';
+  function stepIconName(kind) {
+    const map = { read: 'doc', edit: 'pencil', delete: 'trash', move: 'arrowRight', search: 'search', run: 'terminal', fetch: 'globe', think: 'think' };
+    return map[kind] || 'tool';
   }
 
   // MARK: Render Transcript
@@ -1052,8 +1137,7 @@
       if (removed > 0) delta.appendChild(el('span', 'delta-rem', `−${removed}`));
       btn.appendChild(delta);
     }
-    const ch = el('span', 'chevron' + (expanded ? ' open' : ''), '›');
-    btn.appendChild(ch);
+    btn.appendChild(svgIcon('chevronRight', 13, 'chevron' + (expanded ? ' open' : '')));
     btn.addEventListener('click', () => {
       if (state.expandedSteps.has(groupKey)) state.expandedSteps.delete(groupKey);
       else state.expandedSteps.add(groupKey);
@@ -1082,7 +1166,7 @@
         const rail = el('div', 'step-rail');
         const dot = el('span', 'step-dot' + (s.status === 'failed' ? ' failed' : ''));
         if (s.status === 'running') dot.appendChild(el('span', 'running-spinner'));
-        else dot.textContent = s.status === 'failed' ? '!' : stepGlyph(s.kind);
+        else dot.appendChild(svgIcon(s.status === 'failed' ? 'alert' : stepIconName(s.kind), 13));
         rail.appendChild(dot);
         if (idx < list.length - 1) rail.appendChild(el('span', 'step-line'));
 
@@ -1107,8 +1191,10 @@
 
   function renderPlanMark(status) {
     const cls = status === 'done' ? 'done' : status === 'active' ? 'active' : 'pending';
-    const sym = status === 'done' ? '✓' : status === 'active' ? '◉' : '○';
-    return el('span', `plan-mark ${cls}`, sym);
+    const icon = status === 'done' ? 'checkCircle' : status === 'active' ? 'circleDot' : 'circleEmpty';
+    const wrap = el('span', `plan-mark ${cls}`);
+    wrap.appendChild(svgIcon(icon, 15));
+    return wrap;
   }
 
   function renderPlanCard(plan) {
@@ -1153,16 +1239,18 @@
     if (req.what === 'question') {
       if (stale) {
         const line = el('div', 'approval-answered');
-        line.append(el('span', '', '◷'), el('span', 'summary', 'This question is no longer waiting.'));
+        line.append(svgIcon('clock', 15), el('span', 'summary', 'This question is no longer waiting.'));
         return line;
       }
       if (answered) {
         const line = el('div', 'approval-answered');
-        line.append(el('span', '', answered === 'skipped' ? '↷' : '✓'), el('span', 'summary', answered === 'skipped' ? 'Skipped' : 'Answered'));
+        line.append(svgIcon(answered === 'skipped' ? 'skip' : 'check', 15), el('span', 'summary', answered === 'skipped' ? 'Skipped' : 'Answered'));
         return line;
       }
       const card = el('div', 'approval-card');
-      card.appendChild(el('div', 'approval-kicker', '? The agent has a question'));
+      const kicker = el('div', 'approval-kicker');
+      kicker.append(svgIcon('question', 15), el('span', '', 'The agent has a question'));
+      card.appendChild(kicker);
       const picked = new Map();
       const written = new Map();
       const sendBtn = el('button', 'btn-prominent', 'Send');
@@ -1232,7 +1320,7 @@
       const opt = (req.choices || []).find((c) => c.id === answered);
       const allowed = (opt?.effect || '').startsWith('allow');
       const line = el('div', 'approval-answered');
-      line.appendChild(el('span', '', stale ? '◷' : (allowed ? '✓' : '✕')));
+      line.appendChild(svgIcon(stale ? 'clock' : (allowed ? 'check' : 'xmark'), 15));
       const summary = req.command || (req.path ? `${req.what === 'write' ? 'Create' : 'Edit'} ${baseName(req.path)}` : req.title || 'Approval');
       line.appendChild(el('span', 'summary' + (req.command ? ' mono' : ''), summary));
       if (opt) line.appendChild(el('span', '', opt.label));
@@ -1343,30 +1431,33 @@
 
       if (!m.live && (m.text || '').trim()) {
         const acts = el('div', 'msg-actions');
-        const copyBtn = el('button', 'msg-action-btn', '⧉');
+        const copyBtn = el('button', 'msg-action-btn');
         copyBtn.type = 'button';
         copyBtn.title = 'Copy';
         copyBtn.setAttribute('aria-label', 'Copy');
+        copyBtn.appendChild(svgIcon('copy', 15));
         copyBtn.addEventListener('click', async () => {
           await copyText(m.text);
-          copyBtn.textContent = '✓';
-          setTimeout(() => { copyBtn.textContent = '⧉'; }, 1400);
+          copyBtn.replaceChildren(svgIcon('check', 15));
+          setTimeout(() => { copyBtn.replaceChildren(svgIcon('copy', 15)); }, 1400);
         });
         acts.appendChild(copyBtn);
 
         if (navigator.share) {
-          const shareBtn = el('button', 'msg-action-btn', '↗');
+          const shareBtn = el('button', 'msg-action-btn');
           shareBtn.type = 'button';
           shareBtn.title = 'Share';
           shareBtn.setAttribute('aria-label', 'Share');
+          shareBtn.appendChild(svgIcon('share', 15));
           shareBtn.addEventListener('click', () => { navigator.share({ text: m.text }).catch(() => {}); });
           acts.appendChild(shareBtn);
         }
 
-        const retryBtn = el('button', 'msg-action-btn', '↻');
+        const retryBtn = el('button', 'msg-action-btn');
         retryBtn.type = 'button';
         retryBtn.title = 'Retry';
         retryBtn.setAttribute('aria-label', 'Retry');
+        retryBtn.appendChild(svgIcon('retry', 15));
         retryBtn.addEventListener('click', () => {
           for (let j = msgIdx - 1; j >= 0; j--) {
             if (msgs[j].from === 'user') { submitPrompt(msgs[j].text, [], false); break; }
@@ -1464,7 +1555,7 @@
       for (const c of picks) {
         const row = el('button', 'recent-chat-row');
         row.type = 'button';
-        row.append(el('span', '', '↺'), el('span', '', c.title || 'Untitled chat'));
+        row.append(svgIcon('history', 16, 'recent-ic'), el('span', '', c.title || 'Untitled chat'));
         row.addEventListener('click', () => openChat(c.id));
         zeroEl.appendChild(row);
       }
@@ -1511,7 +1602,8 @@
     $('sb-mode-btn').hidden = state.modes.length === 0;
     if (mode) {
       $('sb-mode-label').textContent = mode.name;
-      $('sb-mode-ic').textContent = mode.id === 'turbo' ? '⚡' : mode.id === 'plan' ? '☑' : mode.id === 'auto' ? '⚙' : mode.id === 'accept-edits' ? '✎' : '🛡';
+      const modeIcon = mode.id === 'turbo' ? 'bolt' : mode.id === 'plan' ? 'checklist' : mode.id === 'auto' ? 'sliders' : mode.id === 'accept-edits' ? 'pencil' : 'shield';
+      $('sb-mode-ic').replaceChildren(svgIcon(modeIcon, 17));
       $('sb-mode-ic').style.color = mode.id === 'turbo' ? 'var(--amber)' : '';
     }
 
@@ -1602,7 +1694,7 @@
             if (f.kind) mainBtn.appendChild(el('span', 'stack-tag', f.kind));
             mainBtn.appendChild(el('span', 'header-spacer'));
             if (!expanded && kids.some((c) => isChatRunning(c.id))) mainBtn.appendChild(el('span', 'running-spinner'));
-            if (kids.length) mainBtn.appendChild(el('span', 'chevron' + (expanded ? ' open' : ''), '›'));
+            if (kids.length) mainBtn.appendChild(svgIcon('chevronRight', 13, 'chevron' + (expanded ? ' open' : '')));
             mainBtn.addEventListener('click', () => {
               if (!kids.length) { startNewChat(f.path); closeDrawer(); return; }
               if (state.openFolders.has(f.path)) state.openFolders.delete(f.path);
@@ -1610,9 +1702,10 @@
               setStore(LS.openFolders, JSON.stringify([...state.openFolders]));
               renderSidebar();
             });
-            const plus = el('button', 'folder-plus-btn', '+');
+            const plus = el('button', 'folder-plus-btn');
             plus.type = 'button';
             plus.setAttribute('aria-label', `New chat in ${f.name}`);
+            plus.appendChild(svgIcon('plus', 15));
             plus.addEventListener('click', () => { startNewChat(f.path); closeDrawer(); });
             head.append(mainBtn, plus);
             grp.appendChild(head);
@@ -1631,7 +1724,9 @@
           for (const m of modelHits) {
             const r = el('button', 'drawer-row' + (selectedModelObj()?.id === m.id ? ' active' : ''));
             r.type = 'button';
-            r.append(el('span', 'row-ic', '✦'), el('span', 'row-label', m.name));
+            const ic = el('span', 'row-ic');
+            ic.appendChild(svgIcon('sparkles', 17));
+            r.append(ic, el('span', 'row-label', m.name));
             r.addEventListener('click', () => { selectModel(m.id); closeDrawer(); });
             listEl.appendChild(r);
           }
@@ -1661,7 +1756,7 @@
       const dock = el('div', 'plan-dock');
       if (state.planDockOpen) {
         const head = el('div', 'plan-dock-row');
-        head.append(el('span', 'plan-dock-text', 'Plan'), el('span', 'plan-count', `${done}/${entries.length}`), el('span', '', '▾'));
+        head.append(el('span', 'plan-dock-text', 'Plan'), el('span', 'plan-count', `${done}/${entries.length}`), svgIcon('chevronDown', 14));
         dock.appendChild(head);
         const list = el('div', 'plan-entries');
         for (const p of entries) {
@@ -1672,7 +1767,7 @@
         dock.appendChild(list);
       } else {
         const row = el('div', 'plan-dock-row');
-        row.append(renderPlanMark(cur.status), el('span', 'plan-dock-text', cur.text || ''), el('span', 'plan-count', `${done}/${entries.length}`), el('span', '', '▴'));
+        row.append(renderPlanMark(cur.status), el('span', 'plan-dock-text', cur.text || ''), el('span', 'plan-count', `${done}/${entries.length}`), svgIcon('chevronUp', 14));
         dock.appendChild(row);
       }
       dock.addEventListener('click', () => { state.planDockOpen = !state.planDockOpen; renderComposerNotices(); });
@@ -1681,7 +1776,9 @@
 
     if (isCurrentOpenInCli()) {
       const host = state.computer.name ? ` on ${state.computer.name}` : '';
-      box.appendChild(el('div', 'notice-banner', `>_ Open in the agy CLI${host} · updating live. Close it there to reply here.`));
+      const banner = el('div', 'notice-banner');
+      banner.append(svgIcon('terminal', 15), el('span', '', `Open in the agy CLI${host} · updating live. Close it there to reply here.`));
+      box.appendChild(banner);
     }
 
     const low = quotaNoticeLimit();
@@ -2322,7 +2419,7 @@
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
         r.append(el('span', 'sheet-row-main', effortDisplayName(e.id, e.name)));
-        if (e.id === state.selectedEffort) r.append(el('span', 'sheet-row-check', '✓'));
+        if (e.id === state.selectedEffort) r.append(svgIcon('check', 16, 'sheet-row-check'));
         r.addEventListener('click', () => { selectEffort(e.id); renderModelSheet(); });
         grp.appendChild(r);
       }
@@ -2346,7 +2443,7 @@
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
         r.append(el('span', 'sheet-row-main', m.name));
-        if (m.id === cur?.id) r.append(el('span', 'sheet-row-check', '✓'));
+        if (m.id === cur?.id) r.append(svgIcon('check', 16, 'sheet-row-check'));
         r.addEventListener('click', () => { selectModel(m.id); $('dlg-model').close(); });
         grp.appendChild(r);
       }
@@ -2363,7 +2460,7 @@
       const r = el('button', 'sheet-row clickable');
       r.type = 'button';
       r.append(el('span', 'sheet-row-main', m.name));
-      if (m.id === cur?.id) r.append(el('span', 'sheet-row-check', '✓'));
+      if (m.id === cur?.id) r.append(svgIcon('check', 16, 'sheet-row-check'));
       r.addEventListener('click', () => { selectModel(m.id); $('dlg-model').close(); });
       grp.appendChild(r);
     }
@@ -2374,7 +2471,7 @@
       const effBtn = el('button', 'sheet-row clickable');
       effBtn.type = 'button';
       const curEff = cur.efforts.find((e) => e.id === state.selectedEffort);
-      effBtn.append(el('span', 'sheet-row-main', 'Effort'), el('span', 'sheet-row-val', curEff ? effortDisplayName(curEff.id, curEff.name) : ''), el('span', 'sheet-row-val', '›'));
+      effBtn.append(el('span', 'sheet-row-main', 'Effort'), el('span', 'sheet-row-val', curEff ? effortDisplayName(curEff.id, curEff.name) : ''), svgIcon('chevronRight', 15, 'sheet-row-val'));
       effBtn.addEventListener('click', () => { state.modelSheetView = 'effort'; renderModelSheet(); });
       effGrp.appendChild(effBtn);
       body.appendChild(effGrp);
@@ -2384,7 +2481,7 @@
       const moreGrp = el('div', 'sheet-group');
       const moreBtn = el('button', 'sheet-row clickable');
       moreBtn.type = 'button';
-      moreBtn.append(el('span', 'sheet-row-main', 'More models'), el('span', 'sheet-row-val', '›'));
+      moreBtn.append(el('span', 'sheet-row-main', 'More models'), svgIcon('chevronRight', 15, 'sheet-row-val'));
       moreBtn.addEventListener('click', () => { state.modelSheetView = 'more'; renderModelSheet(); });
       moreGrp.appendChild(moreBtn);
       body.appendChild(moreGrp);
@@ -2459,21 +2556,20 @@
     body.replaceChildren();
 
     const tiles = el('div', 'add-tiles');
-    const mkTile = (icon, label, color, onClick) => {
+    const mkTile = (iconName, label, color, onClick) => {
       const b = el('button', 'add-tile glass');
       b.type = 'button';
-      const ic = el('span', '', icon);
-      ic.style.fontSize = '22px';
+      const ic = svgIcon(iconName, 22);
       ic.style.color = color;
       b.append(ic, el('span', '', label));
       b.addEventListener('click', onClick);
       return b;
     };
     tiles.append(
-      mkTile('📷', 'Camera', 'var(--brand-sky)', () => { $('dlg-add').close(); $('input-camera').click(); }),
-      mkTile('🖼', 'Photos', 'var(--brand-violet)', () => { $('dlg-add').close(); $('input-photos').click(); }),
-      mkTile('📁', 'Files', 'var(--green)', () => { $('dlg-add').close(); $('input-files').click(); }),
-      mkTile('📋', 'Paste', 'var(--amber)', () => { $('dlg-add').close(); pasteFromClipboard(); })
+      mkTile('camera', 'Camera', 'var(--brand-sky)', () => { $('dlg-add').close(); $('input-camera').click(); }),
+      mkTile('photo', 'Photos', 'var(--brand-violet)', () => { $('dlg-add').close(); $('input-photos').click(); }),
+      mkTile('folder', 'Files', 'var(--green)', () => { $('dlg-add').close(); $('input-files').click(); }),
+      mkTile('clipboard', 'Paste', 'var(--amber)', () => { $('dlg-add').close(); pasteFromClipboard(); })
     );
     body.appendChild(tiles);
 
@@ -2482,18 +2578,22 @@
     const grp = el('div', 'sheet-group');
     const wsBtn = el('button', 'sheet-row clickable');
     wsBtn.type = 'button';
+    const wsIc = el('span', 'sheet-row-icon');
+    wsIc.appendChild(svgIcon('at', 16));
     const wsMain = el('span', 'sheet-row-main');
     wsMain.append(el('span', '', 'Workspace File Context'), el('span', 'sheet-row-sub', currentFolderObj() ? `Attach files from ${currentFolderObj().name}` : 'Attach files from your computer'));
-    wsBtn.append(el('span', 'sheet-row-icon', '@'), wsMain, el('span', 'sheet-row-val', '›'));
+    wsBtn.append(wsIc, wsMain, svgIcon('chevronRight', 15, 'sheet-row-val'));
     wsBtn.addEventListener('click', () => { $('dlg-add').close(); openWorkspaceFilePicker(); });
     grp.appendChild(wsBtn);
 
     if (state.commands.length) {
       const cmdBtn = el('button', 'sheet-row clickable');
       cmdBtn.type = 'button';
+      const cmdIc = el('span', 'sheet-row-icon');
+      cmdIc.appendChild(svgIcon('slash', 16));
       const cmdMain = el('span', 'sheet-row-main');
       cmdMain.append(el('span', '', 'Slash Commands & Skills'), el('span', 'sheet-row-sub', `${state.commands.length} commands & skills from connected agy`));
-      cmdBtn.append(el('span', 'sheet-row-icon', '/'), cmdMain, el('span', 'sheet-row-val', '›'));
+      cmdBtn.append(cmdIc, cmdMain, svgIcon('chevronRight', 15, 'sheet-row-val'));
       cmdBtn.addEventListener('click', () => { $('dlg-add').close(); openSlashCommandPicker(); });
       grp.appendChild(cmdBtn);
     }
@@ -2543,7 +2643,7 @@
         const main = el('span', 'sheet-row-main');
         main.append(el('span', '', baseName(f.path)), el('span', 'sheet-row-sub mono', f.path));
         row.append(main);
-        if (attached) row.append(el('span', 'sheet-row-check', '✓'));
+        if (attached) row.append(svgIcon('check', 16, 'sheet-row-check'));
         row.addEventListener('click', () => {
           const ex = state.draftAttachments.find((a) => a.workspacePath === f.path);
           if (ex) state.draftAttachments = state.draftAttachments.filter((a) => a.id !== ex.id);
@@ -2601,6 +2701,12 @@
     const grp = el('div', 'sheet-group');
     let count = 0;
 
+    const mkRowIcon = (name) => {
+      const s = el('span', 'sheet-row-icon');
+      s.appendChild(svgIcon(name, 16));
+      return s;
+    };
+
     for (const c of state.chats) {
       if (!needle || (c.title || '').toLowerCase().includes(needle)) {
         const r = el('button', 'sheet-row clickable');
@@ -2608,7 +2714,7 @@
         const m = el('span', 'sheet-row-main');
         m.append(el('span', '', c.title || 'Untitled chat'));
         if (c.folder) m.appendChild(el('span', 'sheet-row-sub', baseName(c.folder)));
-        r.append(el('span', 'sheet-row-icon', '💬'), m);
+        r.append(mkRowIcon('chat'), m);
         r.addEventListener('click', () => { $('dlg-search').close(); openChat(c.id); });
         grp.appendChild(r);
         count++;
@@ -2620,7 +2726,7 @@
         r.type = 'button';
         const m = el('span', 'sheet-row-main');
         m.append(el('span', '', f.name), el('span', 'sheet-row-sub mono', f.path));
-        r.append(el('span', 'sheet-row-icon', '📁'), m);
+        r.append(mkRowIcon('folder'), m);
         r.addEventListener('click', () => { $('dlg-search').close(); startNewChat(f.path); });
         grp.appendChild(r);
         count++;
@@ -2633,7 +2739,7 @@
           r.type = 'button';
           const m = el('span', 'sheet-row-main');
           m.append(el('span', '', md.name), el('span', 'sheet-row-sub mono', md.id));
-          r.append(el('span', 'sheet-row-icon', '✦'), m);
+          r.append(mkRowIcon('sparkles'), m);
           r.addEventListener('click', () => { $('dlg-search').close(); selectModel(md.id); });
           grp.appendChild(r);
           count++;
@@ -2743,7 +2849,7 @@
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
         r.append(el('span', 'sheet-row-main', lbl));
-        if (state.theme === val) r.append(el('span', 'sheet-row-check', '✓'));
+        if (state.theme === val) r.append(svgIcon('check', 16, 'sheet-row-check'));
         r.addEventListener('click', () => { applyTheme(val); renderSettingsSheet(); });
         tGrp.appendChild(r);
       }
@@ -2756,7 +2862,7 @@
         const r = el('button', 'sheet-row clickable');
         r.type = 'button';
         r.append(createThinkingIndicator(20, s.id), el('span', 'sheet-row-main', s.title));
-        if (state.thinkingStyle === s.id) r.append(el('span', 'sheet-row-check', '✓'));
+        if (state.thinkingStyle === s.id) r.append(svgIcon('check', 16, 'sheet-row-check'));
         r.addEventListener('click', () => {
           state.thinkingStyle = s.id;
           setStore(LS.thinking, s.id);
@@ -2769,13 +2875,19 @@
       return;
     }
 
+    const mkSettingIcon = (name) => {
+      const s = el('span', 'sheet-row-icon');
+      s.appendChild(svgIcon(name, 16));
+      return s;
+    };
+
     title.textContent = 'Settings';
     const hostGrp = el('div', 'sheet-group');
     const hostRow = el('button', 'sheet-row clickable');
     hostRow.type = 'button';
     const hm = el('span', 'sheet-row-main');
     hm.append(el('span', '', state.computer.name || 'Computer'), el('span', 'sheet-row-sub', state.connected ? `Online · ${state.latencyMs} ms` : 'Offline'));
-    hostRow.append(el('span', 'sheet-row-icon', '🖥'), hm, el('span', 'sheet-row-val', '›'));
+    hostRow.append(mkSettingIcon('computer'), hm, svgIcon('chevronRight', 15, 'sheet-row-val'));
     hostRow.addEventListener('click', () => { state.settingsPage = 'computer'; renderSettingsSheet(); });
     hostGrp.appendChild(hostRow);
 
@@ -2783,7 +2895,7 @@
     const appRow = el('button', 'sheet-row clickable');
     appRow.type = 'button';
     const themeLabel = state.theme === 'dark' ? 'Dark' : state.theme === 'light' ? 'Light' : 'System';
-    appRow.append(el('span', 'sheet-row-icon', '◐'), el('span', 'sheet-row-main', 'Appearance'), el('span', 'sheet-row-val', themeLabel), el('span', 'sheet-row-val', '›'));
+    appRow.append(mkSettingIcon('contrast'), el('span', 'sheet-row-main', 'Appearance'), el('span', 'sheet-row-val', themeLabel), svgIcon('chevronRight', 15, 'sheet-row-val'));
     appRow.addEventListener('click', () => { state.settingsPage = 'appearance'; renderSettingsSheet(); });
     prefGrp.appendChild(appRow);
 
@@ -2793,7 +2905,7 @@
     if (state.models.length) {
       const mRow = el('button', 'sheet-row clickable');
       mRow.type = 'button';
-      mRow.append(el('span', 'sheet-row-icon', '✦'), el('span', 'sheet-row-main', 'Model'), el('span', 'sheet-row-val', selectedModelObj()?.name || ''), el('span', 'sheet-row-val', '›'));
+      mRow.append(mkSettingIcon('sparkles'), el('span', 'sheet-row-main', 'Model'), el('span', 'sheet-row-val', selectedModelObj()?.name || ''), svgIcon('chevronRight', 15, 'sheet-row-val'));
       mRow.addEventListener('click', () => { $('dlg-settings').close(); openModelSheet(); });
       chatGrp.appendChild(mRow);
     }
@@ -2809,7 +2921,7 @@
         sel.appendChild(o);
       }
       sel.addEventListener('change', () => { selectMode(sel.value); renderSettingsSheet(); });
-      modeRow.append(el('span', 'sheet-row-icon', '⚙'), el('span', 'sheet-row-main', 'Mode'), sel);
+      modeRow.append(mkSettingIcon('sliders'), el('span', 'sheet-row-main', 'Mode'), sel);
       chatGrp.appendChild(modeRow);
     }
     chatSec.appendChild(chatGrp);
@@ -2819,14 +2931,14 @@
     aboutSec.appendChild(el('div', 'sheet-section-title', 'About'));
     const aboutGrp = el('div', 'sheet-group');
     const vRow = el('div', 'sheet-row');
-    vRow.append(el('span', 'sheet-row-icon', 'i'), el('span', 'sheet-row-main', 'Version'), el('span', 'sheet-row-val', `PWA · ${state.connector.version || 'dev'}`));
+    vRow.append(mkSettingIcon('info'), el('span', 'sheet-row-main', 'Version'), el('span', 'sheet-row-val', `PWA · ${state.connector.version || 'dev'}`));
     aboutGrp.appendChild(vRow);
     aboutSec.appendChild(aboutGrp);
 
     const resetGrp = el('div', 'sheet-group');
     const logoutBtn = el('button', 'sheet-row clickable destructive');
     logoutBtn.type = 'button';
-    logoutBtn.append(el('span', 'sheet-row-icon', '↺'), el('span', 'sheet-row-main', 'Sign Out & Clear Local Preferences'));
+    logoutBtn.append(mkSettingIcon('logout'), el('span', 'sheet-row-main', 'Sign Out & Clear Local Preferences'));
     logoutBtn.addEventListener('click', async () => {
       await fetch('/api/logout', { method: 'POST' }).catch(() => {});
       try { localStorage.clear(); } catch {}
@@ -2866,7 +2978,7 @@
       const b = el('button', 'menu-item');
       b.type = 'button';
       b.appendChild(el('span', '', it.label));
-      if (it.checked) b.appendChild(el('span', 'check', '✓'));
+      if (it.checked) b.appendChild(svgIcon('check', 15, 'check'));
       b.addEventListener('click', () => { hidePopoverEl(pop); it.onClick(); });
       pop.appendChild(b);
     }
