@@ -1,4 +1,4 @@
-const CACHE = 'agy-remote-web-v5';
+const CACHE = 'agy-remote-web-v6';
 const SHELL = ['/', '/app.css', '/app.js', '/manifest.webmanifest', '/icon-192.png', '/icon-512.png', '/apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {

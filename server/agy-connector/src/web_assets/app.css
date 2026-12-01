@@ -966,6 +966,34 @@ button {
   gap: 22px;
 }
 
+.load-earlier-btn {
+  align-self: center;
+  min-height: 36px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--outline) 65%, transparent);
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease;
+}
+.load-earlier-btn:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
+.msg-deferred {
+  content-visibility: auto;
+  contain-intrinsic-size: auto none auto 160px;
+}
+@supports not (content-visibility: auto) {
+  .msg-deferred {
+    contain: layout style paint;
+  }
+}
+
 /* User message */
 .msg-user {
   display: flex;
@@ -1194,6 +1222,104 @@ button {
   color: var(--on-surface-variant);
 }
 
+/* Thought cards */
+.thought-card {
+  display: flex;
+  flex-direction: column;
+}
+.thought-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--surface-low) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.thought-toggle:hover {
+  background: var(--surface-container);
+}
+.thought-card.open .thought-toggle {
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--outline));
+}
+.thought-ic {
+  color: var(--primary);
+  flex-shrink: 0;
+}
+.thought-label {
+  flex-shrink: 0;
+  color: var(--on-surface);
+}
+.thought-preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--on-surface-muted);
+}
+.thought-meta {
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface-muted);
+}
+.thought-body {
+  margin-top: 8px;
+  margin-left: 8px;
+  padding: 8px 14px 10px;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 45%, var(--outline));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.thought-body .md-body {
+  font-size: 13.5px;
+  line-height: 1.62;
+  gap: 8px;
+  color: var(--on-surface-variant);
+}
+.thought-body .md-body h1,
+.thought-body .md-body h2,
+.thought-body .md-body h3 {
+  font-size: 14px;
+  margin-top: 4px;
+  color: var(--on-surface);
+}
+.thought-body .md-body code.inline-code {
+  font-size: 12.5px;
+}
+.thought-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 2px;
+}
+.thought-action-btn {
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--outline) 60%, transparent);
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.thought-action-btn:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+
 /* Step groups & timeline */
 .step-group {
   display: flex;
@@ -1208,6 +1334,7 @@ button {
   font-weight: 500;
   color: var(--on-surface-variant);
   padding: 2px 0;
+  cursor: pointer;
 }
 .line-delta {
   display: inline-flex;
@@ -1220,8 +1347,6 @@ button {
 .delta-rem { color: var(--red); }
 .step-timeline {
   margin-top: 10px;
-  max-height: 320px;
-  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
@@ -1257,43 +1382,94 @@ button {
 .step-body {
   flex: 1;
   min-width: 0;
-  padding: 3px 0 12px;
+  padding: 2px 0 10px;
 }
 .step-row:last-child .step-body { padding-bottom: 0; }
 .step-title-row {
   display: flex;
   align-items: center;
   gap: 6px;
+  min-height: 22px;
   font-size: 13.5px;
   color: var(--on-surface);
 }
-.step-detail {
-  margin-top: 4px;
+.step-row-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 24px;
+  text-align: left;
+  padding: 2px 6px;
+  margin-left: -6px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: var(--on-surface);
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.step-row-btn:hover {
+  background: color-mix(in srgb, var(--on-surface) 5%, transparent);
+}
+.step-row-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.step-row-btn .chevron {
+  margin-left: auto;
+  color: var(--on-surface-muted);
+  flex-shrink: 0;
+}
+.step-more-btn {
+  align-self: flex-start;
+  margin: 4px 0 12px 36px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--outline) 60%, transparent);
+  background: var(--surface-low);
+  color: var(--on-surface-variant);
   font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.step-more-btn:hover {
+  background: var(--surface-container);
+  color: var(--on-surface);
+}
+.step-detail-box {
+  margin-top: 6px;
+  border-radius: 10px;
+  background: var(--surface-low);
+  border: 1px solid color-mix(in srgb, var(--outline) 50%, transparent);
+  overflow: hidden;
+}
+.step-detail-pre {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--on-surface-variant);
   white-space: pre-wrap;
   word-break: break-word;
-  max-height: 220px;
-  overflow-y: auto;
+  max-height: 360px;
+  overflow: auto;
 }
-.step-detail.step-md {
-  white-space: normal;
-}
-.step-detail.step-md .md-body {
-  font-size: 13px;
-  line-height: 1.5;
-  gap: 8px;
+.step-detail-more-btn {
+  width: 100%;
+  padding: 7px 12px;
+  border-top: 1px solid color-mix(in srgb, var(--outline) 45%, transparent);
+  font-size: 12.5px;
+  font-weight: 500;
   color: var(--on-surface-variant);
+  cursor: pointer;
 }
-.step-detail.step-md .md-body h1,
-.step-detail.step-md .md-body h2,
-.step-detail.step-md .md-body h3 {
-  font-size: 13.5px;
-  margin-top: 2px;
+.step-detail-more-btn:hover {
+  background: var(--surface-container);
   color: var(--on-surface);
-}
-.step-detail.step-md .md-body code.inline-code {
-  font-size: 12px;
 }
 
 /* Plan card & dock */

@@ -142,6 +142,13 @@
     'The agent will read and edit files in the folder you choose.': 'エージェントは選択したフォルダ内のファイルを読み書きします。',
     'Cached offline view': 'オフラインキャッシュを表示中',
     'Show less': '折りたたむ',
+    'Load earlier messages': '以前のメッセージを表示',
+    'Show full thought': '思考をすべて表示',
+    'Show full output': '出力をすべて表示',
+    'Collapse': '折りたたむ',
+    'Close this chat in Antigravity or the agy CLI to continue it here.': '続けるには PC 側の Antigravity または agy CLI でこのチャットを閉じてください。',
+    'The PC session was released.': 'PC 側のセッションが解放されました。',
+    'The agy CLI opened this chat during the turn.': '応答中に PC 側でチャットが開かれました。',
     'Link copied': 'リンクをコピーしました',
     'Copied file contents': 'ファイル内容をコピーしました',
     'Attached image from clipboard': 'クリップボードの画像を添付しました',
@@ -173,6 +180,12 @@
   ];
 
   const CONCRETE_STYLES = THINKING_STYLES.map((s) => s.id).filter((id) => id !== 'random');
+
+  const INITIAL_VISIBLE_MESSAGES = 20;
+  const LOAD_MORE_MESSAGES = 20;
+  const THOUGHT_PREVIEW_CHARS = 2400;
+  const STEP_DETAIL_PREVIEW_CHARS = 1600;
+  const STEP_COLLAPSE_THRESHOLD = 12;
 
   const KEYWORDS = new Set((
     'func fn def class struct enum protocol interface trait impl extension typealias type ' +
@@ -238,7 +251,21 @@
     unreadableByChat: new Map(),
     loadedStamp: new Map(),
     expandedSteps: new Set(),
+    expandedThoughts: new Set(),
+    expandedFullThoughts: new Set(),
+    expandedStepDetails: new Set(),
+    expandedFullStepDetails: new Set(),
+    expandedAllSteps: new Set(),
     expandedCode: new Set(),
+    visibleCountByChat: new Map(),
+    renderedViewKey: null,
+    renderedLang: null,
+    renderedStartIdx: 0,
+    renderedNodes: new Map(),
+    liveRenderRaf: null,
+    liveRenderTimer: null,
+    liveRenderLastAt: 0,
+    liveRenderPendingKey: null,
     rolledThinkingByKey: new Map(),
     indicatorStartByKey: new Map(),
     planDockOpen: false,
@@ -587,8 +614,8 @@
     }
     if (state.availableAgainTitle !== null) {
       const b = el('div', 'toast-pill glass');
-      const strong = el('strong', '', 'You can reply here now · ');
-      const sub = el('span', '', state.availableAgainTitle ? `${state.availableAgainTitle}: CLI session released.` : 'The agy CLI session was released.');
+      const strong = el('strong', '', t('You can reply here now · '));
+      const sub = el('span', '', state.availableAgainTitle ? `${state.availableAgainTitle}: ${t('The PC session was released.')}` : t('The PC session was released.'));
       b.append(strong, sub);
       box.appendChild(b);
     }
@@ -1198,6 +1225,50 @@
     pre.appendChild(frag);
   }
 
+  function renderCodeCard(b, key) {
+    const lines = b.code.split('\n');
+    const canFold = lines.length > 20;
+    const expanded = state.expandedCode.has(key);
+    const visibleLines = canFold && !expanded ? lines.slice(0, 16) : lines;
+
+    const card = el('div', 'code-card');
+    const head = el('div', 'code-head');
+    head.appendChild(el('span', 'code-lang', b.lang || 'code'));
+    const copyBtn = el('button', 'code-copy-btn', t('Copy'));
+    copyBtn.type = 'button';
+    copyBtn.addEventListener('click', async () => {
+      await copyText(b.code);
+      copyBtn.textContent = t('Copied');
+      copyBtn.classList.add('copied');
+      setTimeout(() => { copyBtn.textContent = t('Copy'); copyBtn.classList.remove('copied'); }, 1400);
+    });
+    head.appendChild(copyBtn);
+    card.appendChild(head);
+
+    const sc = el('div', 'code-scroll');
+    const grid = el('div', 'code-grid');
+    if (lines.length > 1) {
+      grid.appendChild(el('div', 'code-gutter', visibleLines.map((_, i) => String(i + 1)).join('\n')));
+    }
+    const pre = el('pre', 'code-pre');
+    renderHighlightedCode(pre, visibleLines.join('\n'));
+    grid.appendChild(pre);
+    sc.appendChild(grid);
+    card.appendChild(sc);
+
+    if (canFold) {
+      const foldBtn = el('button', 'code-fold-btn', expanded ? t('Show less') : `Show all ${lines.length} lines`);
+      foldBtn.type = 'button';
+      foldBtn.addEventListener('click', () => {
+        if (state.expandedCode.has(key)) state.expandedCode.delete(key);
+        else state.expandedCode.add(key);
+        card.replaceWith(renderCodeCard(b, key));
+      });
+      card.appendChild(foldBtn);
+    }
+    return card;
+  }
+
   function renderMarkdown(text, blockKeyPrefix = '') {
     const wrap = el('div', 'md-body');
     const blocks = parseMarkdownBlocks(text);
@@ -1256,48 +1327,7 @@
         tw.appendChild(tbl);
         wrap.appendChild(tw);
       } else if (b.type === 'code') {
-        const key = `${blockKeyPrefix}:c${idx}`;
-        const lines = b.code.split('\n');
-        const canFold = lines.length > 20;
-        const expanded = state.expandedCode.has(key);
-        const visibleLines = canFold && !expanded ? lines.slice(0, 16) : lines;
-
-        const card = el('div', 'code-card');
-        const head = el('div', 'code-head');
-        head.appendChild(el('span', 'code-lang', b.lang || 'code'));
-        const copyBtn = el('button', 'code-copy-btn', 'Copy');
-        copyBtn.type = 'button';
-        copyBtn.addEventListener('click', async () => {
-          await copyText(b.code);
-          copyBtn.textContent = 'Copied';
-          copyBtn.classList.add('copied');
-          setTimeout(() => { copyBtn.textContent = 'Copy'; copyBtn.classList.remove('copied'); }, 1400);
-        });
-        head.appendChild(copyBtn);
-        card.appendChild(head);
-
-        const sc = el('div', 'code-scroll');
-        const grid = el('div', 'code-grid');
-        if (lines.length > 1) {
-          grid.appendChild(el('div', 'code-gutter', visibleLines.map((_, i) => String(i + 1)).join('\n')));
-        }
-        const pre = el('pre', 'code-pre');
-        renderHighlightedCode(pre, visibleLines.join('\n'));
-        grid.appendChild(pre);
-        sc.appendChild(grid);
-        card.appendChild(sc);
-
-        if (canFold) {
-          const foldBtn = el('button', 'code-fold-btn', expanded ? 'Show less' : `Show all ${lines.length} lines`);
-          foldBtn.type = 'button';
-          foldBtn.addEventListener('click', () => {
-            if (state.expandedCode.has(key)) state.expandedCode.delete(key);
-            else state.expandedCode.add(key);
-            renderTranscript();
-          });
-          card.appendChild(foldBtn);
-        }
-        wrap.appendChild(card);
+        wrap.appendChild(renderCodeCard(b, `${blockKeyPrefix}:c${idx}`));
       }
     });
     return wrap;
@@ -1401,9 +1431,6 @@
     if (group.length) parts.push({ type: 'steps', id: `s${groupAt}`, steps: group });
     const rest = text.slice(cursor);
     if (rest.trim()) parts.push({ type: 'text', id: `t${cursor}`, text: rest.replace(/^\n+|\n+$/g, '') });
-    if ((m.thinking || '').trim() && !parts.some((p) => p.type === 'steps')) {
-      parts.unshift({ type: 'steps', id: 's-1', steps: [] });
-    }
     return parts;
   }
 
@@ -1428,7 +1455,7 @@
       if (k === 'fetch') return list.length === 1 ? 'Fetched 1 page' : `Fetched ${list.length} pages`;
       return list.length === 1 ? '1 step' : `${list.length} steps`;
     });
-    return pieces.length ? pieces.join(', ') : 'Thought';
+    return pieces.length ? pieces.join(', ') : t('Working');
   }
 
   function stepIconName(kind) {
@@ -1436,8 +1463,146 @@
     return map[kind] || 'tool';
   }
 
+  function clipAtBoundary(text, limit) {
+    if (!text || text.length <= limit + 400) return text || '';
+    const winStart = Math.max(0, limit - 400);
+    const doubleNl = text.lastIndexOf('\n\n', limit);
+    if (doubleNl >= winStart) return text.slice(0, doubleNl);
+    const singleNl = text.lastIndexOf('\n', limit);
+    if (singleNl >= winStart) return text.slice(0, singleNl);
+    return text.slice(0, limit);
+  }
+
+  function thoughtSnippet(text) {
+    for (const raw of (text || '').split('\n')) {
+      const clean = raw.trim().replace(/^([#>*+-]|\d+\.)\s+/, '').replace(/[*_`]/g, '').trim();
+      if (clean) return clean.length > 52 ? clean.slice(0, 51) + '…' : clean;
+    }
+    return '';
+  }
+
   // MARK: Render Transcript
-  function renderStepGroup(calls, thought, groupKey, live) {
+  function renderThoughtCard(thought, thoughtKey, live) {
+    const expanded = state.expandedThoughts.has(thoughtKey);
+    const card = el('div', 'thought-card' + (expanded ? ' open' : ''));
+    const toggle = el('button', 'thought-toggle');
+    toggle.type = 'button';
+    toggle.setAttribute('aria-expanded', String(expanded));
+    toggle.append(
+      svgIcon('think', 15, 'thought-ic'),
+      el('span', 'thought-label', live ? t('Thinking') : t('Thought'))
+    );
+    const snippet = thoughtSnippet(thought);
+    if (!expanded && snippet) toggle.appendChild(el('span', 'thought-preview', snippet));
+    toggle.append(
+      el('span', 'thought-meta', compactNum(thought.length)),
+      svgIcon('chevronRight', 13, 'chevron' + (expanded ? ' open' : ''))
+    );
+    toggle.addEventListener('click', () => {
+      if (state.expandedThoughts.has(thoughtKey)) state.expandedThoughts.delete(thoughtKey);
+      else state.expandedThoughts.add(thoughtKey);
+      card.replaceWith(renderThoughtCard(thought, thoughtKey, live));
+    });
+    card.appendChild(toggle);
+
+    if (expanded) {
+      const body = el('div', 'thought-body');
+      const showFull = state.expandedFullThoughts.has(thoughtKey);
+      const isTruncated = !showFull && thought.length > THOUGHT_PREVIEW_CHARS + 400;
+      const shown = isTruncated ? clipAtBoundary(thought, THOUGHT_PREVIEW_CHARS) : thought;
+      body.appendChild(renderMarkdown(shown, `${thoughtKey}:md`));
+
+      if (isTruncated || thought.length > 800) {
+        const acts = el('div', 'thought-actions');
+        if (isTruncated) {
+          const remaining = thought.length - shown.length;
+          const moreBtn = el('button', 'thought-action-btn', isJa() ? `思考をすべて表示 (+${compactNum(remaining)})` : `Show full thought (+${compactNum(remaining)})`);
+          moreBtn.type = 'button';
+          moreBtn.addEventListener('click', () => {
+            state.expandedFullThoughts.add(thoughtKey);
+            card.replaceWith(renderThoughtCard(thought, thoughtKey, live));
+          });
+          acts.appendChild(moreBtn);
+        }
+        const colBtn = el('button', 'thought-action-btn', t('Collapse'));
+        colBtn.type = 'button';
+        colBtn.addEventListener('click', () => {
+          state.expandedThoughts.delete(thoughtKey);
+          card.replaceWith(renderThoughtCard(thought, thoughtKey, live));
+        });
+        acts.appendChild(colBtn);
+        body.appendChild(acts);
+      }
+      card.appendChild(body);
+    }
+    return card;
+  }
+
+  function renderStepRow(s, stepKey, isLast) {
+    const row = el('div', 'step-row');
+    const rail = el('div', 'step-rail');
+    const dot = el('span', 'step-dot' + (s.status === 'failed' ? ' failed' : ''));
+    if (s.status === 'running') dot.appendChild(el('span', 'running-spinner'));
+    else dot.appendChild(svgIcon(s.status === 'failed' ? 'alert' : stepIconName(s.kind), 13));
+    rail.appendChild(dot);
+    if (!isLast) rail.appendChild(el('span', 'step-line'));
+
+    const body = el('div', 'step-body');
+    const detailOpen = !!(s.detail && state.expandedStepDetails.has(stepKey));
+    if (s.detail) {
+      const btn = el('button', 'step-row-btn');
+      btn.type = 'button';
+      btn.setAttribute('aria-expanded', String(detailOpen));
+      btn.appendChild(el('span', 'step-row-title', s.title));
+      if (s.added + s.removed > 0) {
+        const d = el('span', 'line-delta');
+        if (s.added > 0) d.appendChild(el('span', 'delta-add', `+${s.added}`));
+        if (s.removed > 0) d.appendChild(el('span', 'delta-rem', `−${s.removed}`));
+        btn.appendChild(d);
+      }
+      btn.appendChild(svgIcon('chevronRight', 12, 'chevron' + (detailOpen ? ' open' : '')));
+      btn.addEventListener('click', () => {
+        if (state.expandedStepDetails.has(stepKey)) state.expandedStepDetails.delete(stepKey);
+        else state.expandedStepDetails.add(stepKey);
+        row.replaceWith(renderStepRow(s, stepKey, isLast));
+      });
+      body.appendChild(btn);
+
+      if (detailOpen) {
+        const box = el('div', 'step-detail-box');
+        const fullOut = state.expandedFullStepDetails.has(stepKey);
+        const clipped = !fullOut && s.detail.length > STEP_DETAIL_PREVIEW_CHARS + 300;
+        const shown = clipped ? clipAtBoundary(s.detail, STEP_DETAIL_PREVIEW_CHARS) : s.detail;
+        box.appendChild(el('pre', 'step-detail-pre', shown));
+        if (clipped) {
+          const rem = s.detail.length - shown.length;
+          const mBtn = el('button', 'step-detail-more-btn', isJa() ? `出力をすべて表示 (+${compactNum(rem)})` : `Show full output (+${compactNum(rem)})`);
+          mBtn.type = 'button';
+          mBtn.addEventListener('click', () => {
+            state.expandedFullStepDetails.add(stepKey);
+            row.replaceWith(renderStepRow(s, stepKey, isLast));
+          });
+          box.appendChild(mBtn);
+        }
+        body.appendChild(box);
+      }
+    } else {
+      const tr = el('div', 'step-title-row');
+      tr.appendChild(el('span', 'step-row-title', s.title));
+      if (s.added + s.removed > 0) {
+        const d = el('span', 'line-delta');
+        if (s.added > 0) d.appendChild(el('span', 'delta-add', `+${s.added}`));
+        if (s.removed > 0) d.appendChild(el('span', 'delta-rem', `−${s.removed}`));
+        tr.appendChild(d);
+      }
+      body.appendChild(tr);
+    }
+
+    row.append(rail, body);
+    return row;
+  }
+
+  function renderStepGroup(calls, groupKey, live) {
     const wrap = el('div', 'step-group');
     const expanded = state.expandedSteps.has(groupKey);
     const btn = el('button', 'step-group-toggle');
@@ -1457,57 +1622,42 @@
     btn.addEventListener('click', () => {
       if (state.expandedSteps.has(groupKey)) state.expandedSteps.delete(groupKey);
       else state.expandedSteps.add(groupKey);
-      renderTranscript();
+      wrap.replaceWith(renderStepGroup(calls, groupKey, live));
     });
     wrap.appendChild(btn);
 
     if (expanded) {
-      const list = [];
-      if (thought) list.push({ id: 'thought', kind: 'think', title: t('Thought'), detail: thought, status: 'done', added: 0, removed: 0 });
-      calls.forEach((c, i) => {
-        const st = c.status === 'failed' ? 'failed' : c.status === 'done' ? 'done' : (live && i === calls.length - 1 ? 'running' : 'done');
-        list.push({
-          id: c.id,
+      const tl = el('div', 'step-timeline');
+      const expandAll = state.expandedAllSteps.has(groupKey) || calls.length <= STEP_COLLAPSE_THRESHOLD;
+      const mkStepRow = (c, origIdx, isLast) => {
+        const st = c.status === 'failed' ? 'failed' : c.status === 'done' ? 'done' : (live && origIdx === calls.length - 1 ? 'running' : 'done');
+        const step = {
+          id: c.id || String(origIdx),
           kind: c.kind,
           title: baseName(c.path) || c.title || c.kind || 'Tool',
           detail: c.detail || null,
           status: st,
           added: c.added || 0,
           removed: c.removed || 0,
+        };
+        return renderStepRow(step, `${groupKey}:step:${step.id}`, isLast);
+      };
+      if (expandAll) {
+        calls.forEach((c, i) => tl.appendChild(mkStepRow(c, i, i === calls.length - 1)));
+      } else {
+        for (let i = 0; i < 4; i++) tl.appendChild(mkStepRow(calls[i], i, false));
+        const hiddenCount = calls.length - 10;
+        const moreBtn = el('button', 'step-more-btn', isJa() ? `他 ${hiddenCount} 件のステップを表示` : `Show ${hiddenCount} more steps`);
+        moreBtn.type = 'button';
+        moreBtn.addEventListener('click', () => {
+          state.expandedAllSteps.add(groupKey);
+          wrap.replaceWith(renderStepGroup(calls, groupKey, live));
         });
-      });
-      const tl = el('div', 'step-timeline');
-      list.forEach((s, idx) => {
-        const row = el('div', 'step-row');
-        const rail = el('div', 'step-rail');
-        const dot = el('span', 'step-dot' + (s.status === 'failed' ? ' failed' : ''));
-        if (s.status === 'running') dot.appendChild(el('span', 'running-spinner'));
-        else dot.appendChild(svgIcon(s.status === 'failed' ? 'alert' : stepIconName(s.kind), 13));
-        rail.appendChild(dot);
-        if (idx < list.length - 1) rail.appendChild(el('span', 'step-line'));
-
-        const body = el('div', 'step-body');
-        const tr = el('div', 'step-title-row');
-        tr.appendChild(el('span', '', s.title));
-        if (s.added + s.removed > 0) {
-          const d = el('span', 'line-delta');
-          if (s.added > 0) d.appendChild(el('span', 'delta-add', `+${s.added}`));
-          if (s.removed > 0) d.appendChild(el('span', 'delta-rem', `−${s.removed}`));
-          tr.appendChild(d);
+        tl.appendChild(moreBtn);
+        for (let i = calls.length - 6; i < calls.length; i++) {
+          tl.appendChild(mkStepRow(calls[i], i, i === calls.length - 1));
         }
-        body.appendChild(tr);
-        if (s.detail) {
-          if (s.kind === 'think') {
-            const mdWrap = el('div', 'step-detail step-md');
-            mdWrap.appendChild(renderMarkdown(s.detail, `${groupKey}:think`));
-            body.appendChild(mdWrap);
-          } else {
-            body.appendChild(el('div', 'step-detail', s.detail));
-          }
-        }
-        row.append(rail, body);
-        tl.appendChild(row);
-      });
+      }
       wrap.appendChild(tl);
     }
     return wrap;
@@ -1619,7 +1769,7 @@
       skipBtn.type = 'button';
       skipBtn.addEventListener('click', async () => {
         req._answered = 'skipped';
-        renderTranscript();
+        card.replaceWith(renderApprovalCard(req, live));
         try { await rpc('question.answer', { approvalId: req.id, skip: true }); } catch (e) { showToast(e.message); }
       });
       sendBtn.addEventListener('click', async () => {
@@ -1632,7 +1782,7 @@
           if (q.other && txt) answers[q.other] = txt;
         }
         req._answered = 'answered';
-        renderTranscript();
+        card.replaceWith(renderApprovalCard(req, live));
         try { await rpc('question.answer', { approvalId: req.id, answers }); } catch (e) { showToast(e.message); }
       });
       actions.append(skipBtn, el('span', 'spacer'), sendBtn);
@@ -1673,7 +1823,7 @@
     const allows = choices.filter((c) => (c.effect || '').startsWith('allow'));
     const answerClick = async (choice) => {
       req._answered = choice.id;
-      renderTranscript();
+      card.replaceWith(renderApprovalCard(req, live));
       try { await rpc('approval.answer', { approvalId: req.id, choice: choice.id }); } catch (e) { showToast(e.message); }
     };
     for (const c of denies) {
@@ -1694,127 +1844,258 @@
     return card;
   }
 
-  function renderTranscript() {
+  function tailHash(s) {
+    if (!s) return '0';
+    return `${s.length}:${s.slice(0, 32)}:${s.slice(-32)}`;
+  }
+
+  function messageSignature(m) {
+    const stepsSig = (m.steps || [])
+      .map((s) => `${s.id}:${s.status}:${s.title || ''}:${s.detail ? s.detail.length : 0}:${s.added || 0}:${s.removed || 0}`)
+      .join(';');
+    const planSig = (m.plan || []).map((p) => `${p.status}:${(p.text || '').length}`).join(';');
+    const appSig = (m.approvals || []).map((a) => `${a.id}:${a._answered || a.answer || ''}`).join(';');
+    return [
+      m.id,
+      m.from,
+      m.live ? 1 : 0,
+      m.seconds ?? '',
+      tailHash(m.text),
+      (m.attachments || []).length,
+      tailHash(m.thinking),
+      stepsSig,
+      planSig,
+      appSig,
+    ].join('|');
+  }
+
+  function renderMessageNode(m, viewKey, deferRender) {
+    if (m.from === 'user') {
+      const row = el('div', 'msg-user' + (deferRender ? ' msg-deferred' : ''));
+      row.dataset.msgId = m.id;
+      if (m.attachments && m.attachments.length) {
+        const atts = el('div', 'msg-user-attachments');
+        for (const a of m.attachments) {
+          if (a.kind === 'image' && a.previewUrl) {
+            const img = el('img', 'att-thumb-img');
+            img.src = a.previewUrl;
+            img.alt = a.name || 'image';
+            atts.appendChild(img);
+          } else {
+            const pill = el('div', 'att-pill' + (a.workspacePath ? ' mono' : ''));
+            pill.append(el('span', '', a.workspacePath ? `@ ${a.workspacePath}` : a.name || 'file'));
+            atts.appendChild(pill);
+          }
+        }
+        row.appendChild(atts);
+      }
+      if (m.text) {
+        const bw = el('div', 'user-bubble-wrap');
+        const uCopy = el('button', 'user-copy-btn');
+        uCopy.type = 'button';
+        uCopy.title = t('Copy');
+        uCopy.setAttribute('aria-label', t('Copy'));
+        uCopy.appendChild(svgIcon('copy', 14));
+        uCopy.addEventListener('click', async () => {
+          await copyText(m.text);
+          uCopy.replaceChildren(svgIcon('check', 14));
+          setTimeout(() => { uCopy.replaceChildren(svgIcon('copy', 14)); }, 1400);
+        });
+        bw.append(uCopy, el('div', 'user-bubble', m.text));
+        row.appendChild(bw);
+      }
+      return row;
+    }
+
+    const col = el('div', 'msg-agent' + (deferRender ? ' msg-deferred' : ''));
+    col.dataset.msgId = m.id;
+    if (m.plan && m.plan.length && !m.live) {
+      col.appendChild(renderPlanCard(m.plan));
+    }
+    if ((m.thinking || '').trim()) {
+      const thoughtKey = `${viewKey || 'd'}:${m.id}:thought`;
+      col.appendChild(renderThoughtCard(m.thinking, thoughtKey, m.live && !(m.text || '').trim()));
+    }
+    const parts = splitReplyParts(m);
+    parts.forEach((part, pIdx) => {
+      const isLast = pIdx === parts.length - 1;
+      if (part.type === 'text') {
+        col.appendChild(renderMarkdown(part.text, `${m.id}:${part.id}`));
+      } else {
+        const gKey = `${viewKey || 'd'}:${m.id}:${part.id}`;
+        col.appendChild(renderStepGroup(part.steps, gKey, m.live && isLast));
+      }
+    });
+
+    for (const req of m.approvals || []) {
+      col.appendChild(renderApprovalCard(req, m.live));
+    }
+
+    if (m.live) {
+      const line = el('div', 'live-status-line');
+      const animKey = `live:${viewKey || 'draft'}:${m.id}`;
+      line.append(createThinkingIndicator(16, null, animKey), el('span', '', liveStatusOf(m)));
+      col.appendChild(line);
+    } else if (typeof m.seconds === 'number') {
+      const dur = formatDuration(m.seconds);
+      col.appendChild(el('div', 'worked-duration', isJa() ? `${dur} 処理しました` : `Worked for ${dur}`));
+    }
+
+    if (!m.live && (m.text || '').trim()) {
+      const acts = el('div', 'msg-actions');
+      const copyBtn = el('button', 'msg-action-btn');
+      copyBtn.type = 'button';
+      copyBtn.title = t('Copy');
+      copyBtn.setAttribute('aria-label', t('Copy'));
+      copyBtn.appendChild(svgIcon('copy', 15));
+      copyBtn.addEventListener('click', async () => {
+        await copyText(m.text);
+        copyBtn.replaceChildren(svgIcon('check', 15));
+        setTimeout(() => { copyBtn.replaceChildren(svgIcon('copy', 15)); }, 1400);
+      });
+      acts.appendChild(copyBtn);
+
+      if (navigator.share) {
+        const shareBtn = el('button', 'msg-action-btn');
+        shareBtn.type = 'button';
+        shareBtn.title = t('Share');
+        shareBtn.setAttribute('aria-label', t('Share'));
+        shareBtn.appendChild(svgIcon('share', 15));
+        shareBtn.addEventListener('click', () => { navigator.share({ text: m.text }).catch(() => {}); });
+        acts.appendChild(shareBtn);
+      }
+
+      const retryBtn = el('button', 'msg-action-btn');
+      retryBtn.type = 'button';
+      retryBtn.title = t('Retry');
+      retryBtn.setAttribute('aria-label', t('Retry'));
+      retryBtn.appendChild(svgIcon('retry', 15));
+      retryBtn.addEventListener('click', () => {
+        const curMsgs = currentMessages();
+        const curIdx = curMsgs.findIndex((x) => x.id === m.id);
+        for (let j = curIdx - 1; j >= 0; j--) {
+          if (curMsgs[j].from === 'user') { submitPrompt(curMsgs[j].text, [], false); break; }
+        }
+      });
+      acts.appendChild(retryBtn);
+      col.appendChild(acts);
+    }
+
+    return col;
+  }
+
+  function renderTranscript(opts = {}) {
+    const force = !!opts.force;
+    const viewKey = currentViewKey();
+    const langNow = isJa() ? 'ja' : 'en';
     const msgs = currentMessages();
     const wrap = $('transcript');
     const scroller = $('transcript-scroll');
     const wasPinned = state.pinnedBottom;
-    wrap.replaceChildren();
+    const visibleCount = viewKey ? (state.visibleCountByChat.get(viewKey) || INITIAL_VISIBLE_MESSAGES) : INITIAL_VISIBLE_MESSAGES;
+    const startIdx = Math.max(0, msgs.length - visibleCount);
 
-    msgs.forEach((m, msgIdx) => {
-      if (m.from === 'user') {
-        const row = el('div', 'msg-user');
-        if (m.attachments && m.attachments.length) {
-          const atts = el('div', 'msg-user-attachments');
-          for (const a of m.attachments) {
-            if (a.kind === 'image' && a.previewUrl) {
-              const img = el('img', 'att-thumb-img');
-              img.src = a.previewUrl;
-              img.alt = a.name || 'image';
-              atts.appendChild(img);
-            } else {
-              const pill = el('div', 'att-pill' + (a.workspacePath ? ' mono' : ''));
-              pill.append(el('span', '', a.workspacePath ? `@ ${a.workspacePath}` : a.name || 'file'));
-              atts.appendChild(pill);
-            }
-          }
-          row.appendChild(atts);
-        }
-        if (m.text) {
-          const bw = el('div', 'user-bubble-wrap');
-          const uCopy = el('button', 'user-copy-btn');
-          uCopy.type = 'button';
-          uCopy.title = t('Copy');
-          uCopy.setAttribute('aria-label', t('Copy'));
-          uCopy.appendChild(svgIcon('copy', 14));
-          uCopy.addEventListener('click', async () => {
-            await copyText(m.text);
-            uCopy.replaceChildren(svgIcon('check', 14));
-            setTimeout(() => { uCopy.replaceChildren(svgIcon('copy', 14)); }, 1400);
-          });
-          bw.append(uCopy, el('div', 'user-bubble', m.text));
-          row.appendChild(bw);
-        }
-        wrap.appendChild(row);
-        return;
-      }
-
-      const col = el('div', 'msg-agent');
-      if (m.plan && m.plan.length && !m.live) {
-        col.appendChild(renderPlanCard(m.plan));
-      }
-      const parts = splitReplyParts(m);
-      const firstStepsIdx = parts.findIndex((p) => p.type === 'steps');
-      parts.forEach((part, pIdx) => {
-        const isLast = pIdx === parts.length - 1;
-        if (part.type === 'text') {
-          col.appendChild(renderMarkdown(part.text, `${m.id}:${part.id}`));
-        } else {
-          const gKey = `${state.selectedChatId || 'd'}:${m.id}:${part.id}`;
-          col.appendChild(renderStepGroup(part.steps, pIdx === firstStepsIdx ? (m.thinking || '') : '', gKey, m.live && isLast));
-        }
+    const makeLoadEarlierBtn = (hiddenCount) => {
+      const b = el(
+        'button',
+        'load-earlier-btn',
+        isJa() ? `以前のメッセージを表示（残り ${hiddenCount} 件）` : `Load earlier messages (${hiddenCount} more)`
+      );
+      b.type = 'button';
+      b.addEventListener('click', () => {
+        const prevFromBottom = scroller.scrollHeight - scroller.scrollTop;
+        const curVisible = state.visibleCountByChat.get(viewKey) || INITIAL_VISIBLE_MESSAGES;
+        state.visibleCountByChat.set(viewKey, Math.min(msgs.length, curVisible + LOAD_MORE_MESSAGES));
+        renderTranscript();
+        scroller.scrollTop = scroller.scrollHeight - prevFromBottom;
       });
+      return b;
+    };
 
-      for (const req of m.approvals || []) {
-        col.appendChild(renderApprovalCard(req, m.live));
+    if (force || state.renderedViewKey !== viewKey || state.renderedLang !== langNow) {
+      state.renderedNodes.clear();
+      const frag = document.createDocumentFragment();
+      if (startIdx > 0) frag.appendChild(makeLoadEarlierBtn(startIdx));
+      for (let i = startIdx; i < msgs.length; i++) {
+        const m = msgs[i];
+        const node = renderMessageNode(m, viewKey, i < msgs.length - 4);
+        state.renderedNodes.set(m.id, { el: node, sig: messageSignature(m) });
+        frag.appendChild(node);
       }
-
-      if (m.live) {
-        const line = el('div', 'live-status-line');
-        const animKey = `live:${currentViewKey() || 'draft'}:${m.id}`;
-        line.append(createThinkingIndicator(16, null, animKey), el('span', '', liveStatusOf(m)));
-        col.appendChild(line);
-      } else if (typeof m.seconds === 'number') {
-        const dur = formatDuration(m.seconds);
-        col.appendChild(el('div', 'worked-duration', isJa() ? `${dur} 処理しました` : `Worked for ${dur}`));
+      wrap.replaceChildren(frag);
+      state.renderedViewKey = viewKey;
+      state.renderedLang = langNow;
+      state.renderedStartIdx = startIdx;
+      if (wasPinned) {
+        requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
+      } else if (msgs.length) {
+        state.unseenOutput = true;
+        updateJumpButton();
       }
+      renderComposerNotices();
+      return;
+    }
 
-      if (!m.live && (m.text || '').trim()) {
-        const acts = el('div', 'msg-actions');
-        const copyBtn = el('button', 'msg-action-btn');
-        copyBtn.type = 'button';
-        copyBtn.title = t('Copy');
-        copyBtn.setAttribute('aria-label', t('Copy'));
-        copyBtn.appendChild(svgIcon('copy', 15));
-        copyBtn.addEventListener('click', async () => {
-          await copyText(m.text);
-          copyBtn.replaceChildren(svgIcon('check', 15));
-          setTimeout(() => { copyBtn.replaceChildren(svgIcon('copy', 15)); }, 1400);
-        });
-        acts.appendChild(copyBtn);
+    const existingLoadBtn = wrap.querySelector(':scope > .load-earlier-btn');
+    if (startIdx > 0) {
+      const nextBtn = makeLoadEarlierBtn(startIdx);
+      if (existingLoadBtn) existingLoadBtn.replaceWith(nextBtn);
+      else wrap.prepend(nextBtn);
+    } else if (existingLoadBtn) {
+      existingLoadBtn.remove();
+    }
 
-        if (navigator.share) {
-          const shareBtn = el('button', 'msg-action-btn');
-          shareBtn.type = 'button';
-          shareBtn.title = t('Share');
-          shareBtn.setAttribute('aria-label', t('Share'));
-          shareBtn.appendChild(svgIcon('share', 15));
-          shareBtn.addEventListener('click', () => { navigator.share({ text: m.text }).catch(() => {}); });
-          acts.appendChild(shareBtn);
-        }
-
-        const retryBtn = el('button', 'msg-action-btn');
-        retryBtn.type = 'button';
-        retryBtn.title = t('Retry');
-        retryBtn.setAttribute('aria-label', t('Retry'));
-        retryBtn.appendChild(svgIcon('retry', 15));
-        retryBtn.addEventListener('click', () => {
-          for (let j = msgIdx - 1; j >= 0; j--) {
-            if (msgs[j].from === 'user') { submitPrompt(msgs[j].text, [], false); break; }
-          }
-        });
-        acts.appendChild(retryBtn);
-        col.appendChild(acts);
+    const validIds = new Set();
+    for (let i = startIdx; i < msgs.length; i++) validIds.add(msgs[i].id);
+    for (const [id, entry] of [...state.renderedNodes.entries()]) {
+      if (!validIds.has(id) || !entry.el.isConnected) {
+        if (entry.el.isConnected) entry.el.remove();
+        state.renderedNodes.delete(id);
       }
+    }
 
-      wrap.appendChild(col);
-    });
+    if (startIdx < state.renderedStartIdx) {
+      const anchor = wrap.querySelector(':scope > [data-msg-id]');
+      const preFrag = document.createDocumentFragment();
+      const limit = Math.min(state.renderedStartIdx, msgs.length);
+      for (let i = startIdx; i < limit; i++) {
+        const m = msgs[i];
+        if (state.renderedNodes.has(m.id)) continue;
+        const node = renderMessageNode(m, viewKey, i < msgs.length - 4);
+        state.renderedNodes.set(m.id, { el: node, sig: messageSignature(m) });
+        preFrag.appendChild(node);
+      }
+      if (preFrag.childNodes.length) {
+        if (anchor) anchor.before(preFrag);
+        else wrap.appendChild(preFrag);
+      }
+    }
+    state.renderedStartIdx = startIdx;
 
-    if (wasPinned) {
-      requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
-    } else if (msgs.length) {
-      state.unseenOutput = true;
-      updateJumpButton();
+    let changed = false;
+    for (let i = startIdx; i < msgs.length; i++) {
+      const m = msgs[i];
+      const sig = messageSignature(m);
+      const defer = i < msgs.length - 4;
+      const entry = state.renderedNodes.get(m.id);
+      if (entry && entry.sig === sig && entry.el.isConnected) {
+        entry.el.classList.toggle('msg-deferred', defer);
+        continue;
+      }
+      const nextEl = renderMessageNode(m, viewKey, defer);
+      if (entry && entry.el.isConnected) entry.el.replaceWith(nextEl);
+      else wrap.appendChild(nextEl);
+      state.renderedNodes.set(m.id, { el: nextEl, sig });
+      changed = true;
+    }
+
+    if (changed) {
+      if (wasPinned) {
+        requestAnimationFrame(() => { scroller.scrollTop = scroller.scrollHeight; });
+      } else if (msgs.length) {
+        state.unseenOutput = true;
+        updateJumpButton();
+      }
     }
     renderComposerNotices();
   }
@@ -2140,8 +2421,11 @@
 
     if (isCurrentOpenInCli()) {
       const host = state.computer.name ? ` on ${state.computer.name}` : '';
+      const msg = isJa()
+        ? `${state.computer.name ? `${state.computer.name} の ` : ''}Antigravity / agy CLI で開かれています（リアルタイム同期中）。ここから返信するには PC 側でチャットを閉じてください。`
+        : `Open in Antigravity / agy CLI${host} · updating live. Close it there to reply here.`;
       const banner = el('div', 'notice-banner');
-      banner.append(svgIcon('terminal', 15), el('span', '', `Open in the agy CLI${host} · updating live. Close it there to reply here.`));
+      banner.append(svgIcon('terminal', 15), el('span', '', msg));
       box.appendChild(banner);
     }
 
@@ -2383,7 +2667,7 @@
         renderTopNotices(null);
         clearTimeout(state.availableAgainTimer);
         state.availableAgainTimer = setTimeout(() => { state.availableAgainTitle = null; renderTopNotices(null); }, 4500);
-        notifyEvent('cli_released', t('You can reply here now · ').replace(/ · $/, ''), title || t('The agy CLI session was released.'));
+        notifyEvent('cli_released', t('You can reply here now · ').replace(/ · $/, ''), title || t('The PC session was released.'));
         loadChat(state.selectedChatId, true);
       }
       state.lastOpenInCli = nowCli;
@@ -2400,7 +2684,7 @@
         const c = selectedChatObj();
         if (c) {
           const stamp = `${c.updated || ''}|${c.state}`;
-          const cliDue = c.state === 'open_in_cli' && (Date.now() - (state.lastCliReload.get(c.id) || 0) > 2500);
+          const cliDue = c.state === 'open_in_cli' && (Date.now() - (state.lastCliReload.get(c.id) || 0) > 4500);
           if (cliDue) state.lastCliReload.set(c.id, Date.now());
           if (c.state === 'running' || cliDue || state.loadedStamp.get(c.id) !== stamp) {
             loadChat(c.id, true);
@@ -2450,6 +2734,8 @@
     state.viewingDraftKey = null;
     state.pinnedBottom = true;
     state.unseenOutput = false;
+    state.visibleCountByChat.set(id, INITIAL_VISIBLE_MESSAGES);
+    state.renderedViewKey = null;
     const c = selectedChatObj();
     if (c?.folder) { state.currentFolderPath = c.folder; setStore(LS.folder, c.folder); }
     if (!state.messagesByChat.get(id)?.length) {
@@ -2474,8 +2760,13 @@
       else state.unreadableByChat.delete(id);
       if (r.context) state.usageByChat.set(id, r.context);
       if (!state.activeTurns.has(id)) {
-        state.messagesByChat.set(id, r.messages || []);
-        cacheSet(`chat:${id}`, { messages: r.messages || [], context: r.context || null, updatedAt: Date.now() });
+        const incoming = r.messages || [];
+        const prev = state.messagesByChat.get(id) || [];
+        const unchanged = prev.length === incoming.length && prev.every((m, idx) => messageSignature(m) === messageSignature(incoming[idx]));
+        if (!unchanged || !prev.length) {
+          state.messagesByChat.set(id, incoming);
+          cacheSet(`chat:${id}`, { messages: incoming, context: r.context || null, updatedAt: Date.now() });
+        }
       }
       const c = state.chats.find((x) => x.id === id);
       if (c) {
@@ -2563,11 +2854,47 @@
     try { await rpc('turn.stop', { chatId: cid }); } catch (e) { showToast(e.message); }
   }
 
+  function scheduleLiveRender(targetKey, immediate = false) {
+    if (state.liveRenderRaf) {
+      cancelAnimationFrame(state.liveRenderRaf);
+      state.liveRenderRaf = null;
+    }
+    if (state.liveRenderTimer) {
+      clearTimeout(state.liveRenderTimer);
+      state.liveRenderTimer = null;
+    }
+    const flush = () => {
+      state.liveRenderRaf = null;
+      state.liveRenderTimer = null;
+      state.liveRenderLastAt = performance.now();
+      state.liveRenderPendingKey = null;
+      if (currentViewKey() === targetKey) {
+        renderTranscript();
+        renderComposer();
+        $('working-glow').hidden = !(isCurrentRunning() && state.pinnedBottom && !isEmptyChat());
+      }
+    };
+    if (immediate) {
+      flush();
+      return;
+    }
+    state.liveRenderPendingKey = targetKey;
+    const elapsed = performance.now() - state.liveRenderLastAt;
+    if (elapsed >= 64) {
+      state.liveRenderRaf = requestAnimationFrame(flush);
+    } else {
+      state.liveRenderTimer = setTimeout(() => {
+        state.liveRenderTimer = null;
+        state.liveRenderRaf = requestAnimationFrame(flush);
+      }, Math.max(0, 64 - elapsed));
+    }
+  }
+
   async function submitPrompt(rawText, attachments, fromComposer) {
     const text = (rawText || '').trim();
     if (!text && !attachments.length) return;
     if (isCurrentRunning()) return;
-    if (isCurrentOpenInCli()) { showToast(t('Close this chat in the agy CLI to continue it here.')); return; }
+    if (isCurrentOpenInCli()) { showToast(t('Close this chat in Antigravity or the agy CLI to continue it here.')); return; }
 
     const chat = selectedChatObj();
     if (chat && !chat.folder) {
@@ -2628,7 +2955,6 @@
 
     try {
       await streamTurn(payload, (ev) => {
-        const curKey = turnState.chatId || turnState.key;
         if (ev.event === 'turn.chat' && ev.chatId) {
           const oldKey = turnState.key;
           turnState.chatId = ev.chatId;
@@ -2637,6 +2963,11 @@
             state.messagesByChat.delete(oldKey);
             state.activeTurns.delete(oldKey);
             state.activeTurns.set(ev.chatId, turnState);
+            if (state.visibleCountByChat.has(oldKey)) {
+              state.visibleCountByChat.set(ev.chatId, state.visibleCountByChat.get(oldKey));
+              state.visibleCountByChat.delete(oldKey);
+            }
+            if (state.renderedViewKey === oldKey) state.renderedViewKey = ev.chatId;
             if (state.viewingDraftKey === oldKey) {
               state.selectedChatId = ev.chatId;
               state.viewingDraftKey = null;
@@ -2648,15 +2979,20 @@
           renderHeader(); renderSidebar();
           return;
         }
+        let liveMode = null;
         if (ev.event === 'turn.text') {
           agentMsg.text += ev.text || '';
+          liveMode = 'throttle';
         } else if (ev.event === 'turn.thinking') {
           agentMsg.thinking += ev.text || '';
+          liveMode = 'throttle';
         } else if (ev.event === 'turn.step' && ev.step) {
           const i = agentMsg.steps.findIndex((s) => s.id === ev.step.id);
           if (i >= 0) agentMsg.steps[i] = ev.step; else agentMsg.steps.push(ev.step);
+          liveMode = 'throttle';
         } else if (ev.event === 'turn.plan' && Array.isArray(ev.plan)) {
           agentMsg.plan = ev.plan;
+          liveMode = 'throttle';
         } else if (ev.event === 'turn.context') {
           if (turnState.chatId) state.usageByChat.set(turnState.chatId, { used: ev.used, size: ev.size });
           renderHeader();
@@ -2668,31 +3004,41 @@
           agentMsg.approvals.push(ev.approval);
           const subj = ev.approval.command || ev.approval.path || ev.approval.title || t('Needs your approval');
           notifyEvent('approval', t('Needs your approval'), subj);
+          liveMode = 'immediate';
         } else if (ev.event === 'turn.notice' && ev.code === 'cli_touched') {
-          showToast('The agy CLI opened this chat during the turn.');
+          showToast(t('The agy CLI opened this chat during the turn.'));
         } else if (ev.event === 'turn.finished') {
           agentMsg.live = false;
           agentMsg.seconds = ev.seconds ?? null;
           const c = turnState.chatId ? state.chats.find((x) => x.id === turnState.chatId) : null;
           notifyEvent('finished', c?.title || 'AGY Remote', (agentMsg.text || t('Finished')).slice(0, 140));
+          liveMode = 'immediate';
         } else if (ev.event === 'turn.stopped') {
           agentMsg.live = false;
+          liveMode = 'immediate';
         } else if (ev.event === 'turn.failed') {
           agentMsg.live = false;
           const msg = ev.error?.message || ev.error?.code || 'Turn failed';
           showToast(msg);
           notifyEvent('failed', t('Failed'), msg);
+          liveMode = 'immediate';
         }
-        if (currentViewKey() === (turnState.chatId || turnState.key)) {
-          renderTranscript();
-          renderComposer();
-          $('working-glow').hidden = !(isCurrentRunning() && state.pinnedBottom && !isEmptyChat());
+        if (liveMode) {
+          scheduleLiveRender(turnState.chatId || turnState.key, liveMode === 'immediate');
         }
       }, turnState.ac.signal);
     } catch (e) {
       agentMsg.live = false;
       if (e.name !== 'AbortError') showToast(e.message);
     } finally {
+      if (state.liveRenderRaf) {
+        cancelAnimationFrame(state.liveRenderRaf);
+        state.liveRenderRaf = null;
+      }
+      if (state.liveRenderTimer) {
+        clearTimeout(state.liveRenderTimer);
+        state.liveRenderTimer = null;
+      }
       agentMsg.live = false;
       state.activeTurns.delete(turnState.key);
       if (turnState.chatId) state.activeTurns.delete(turnState.chatId);

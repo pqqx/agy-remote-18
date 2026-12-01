@@ -1156,10 +1156,14 @@ struct State {
 }
 
 impl State {
+    fn is_open_externally(&self, id: &str, presence_dir: &Path) -> bool {
+        !self.turns.contains_key(id) && !self.loaded.contains_key(id) && open_in_cli_at(presence_dir, id)
+    }
+
     fn chat_state(&self, id: &str, presence_dir: &Path) -> &'static str {
         if self.turns.contains_key(id) {
             "running"
-        } else if open_in_cli_at(presence_dir, id) {
+        } else if self.is_open_externally(id, presence_dir) {
             "open_in_cli"
         } else {
             "idle"
@@ -1344,7 +1348,11 @@ impl Bridge {
                     before.take();
                     continue;
                 }
-                let now_open = chats_open_in_cli_at(&bridge.presence_dir());
+                let mut now_open = chats_open_in_cli_at(&bridge.presence_dir());
+                {
+                    let st = bridge.state.lock().await;
+                    now_open.retain(|id| !st.turns.contains_key(id) && !st.loaded.contains_key(id));
+                }
                 if let Some(prev) = &before {
                     let released: Vec<String> = {
                         let mut st = bridge.state.lock().await;
@@ -1810,10 +1818,14 @@ impl Bridge {
                 }));
             }
         }
-        let locked = open_in_cli_at(&self.presence_dir(), &chat);
-        if locked {
-            self.state.lock().await.cli_waiters.insert(chat.clone(), Instant::now());
-        }
+        let locked = {
+            let mut st = self.state.lock().await;
+            let ext = st.is_open_externally(&chat, &self.presence_dir());
+            if ext {
+                st.cli_waiters.insert(chat.clone(), Instant::now());
+            }
+            ext
+        };
         let state = if locked { "open_in_cli" } else { "idle" };
         let unreadable = |reason: &str| {
             json!({
@@ -2184,13 +2196,23 @@ impl Bridge {
                 pusher.notify(Event::TurnFailed { session_id: id, title: &title, code: e.code, error: &e.message }).await;
             }
         }
-        let mut st = self.state.lock().await;
-        st.requests.remove(&request_id);
-        if let Some(id) = &chat {
-            st.turns.remove(id);
-            st.release_questions(id);
+        {
+            let mut st = self.state.lock().await;
+            st.requests.remove(&request_id);
+            if let Some(id) = &chat {
+                st.turns.remove(id);
+                st.release_questions(id);
+            }
+            st.chat_cache = None;
         }
-        st.chat_cache = None;
+        let _prep = self.preparing.lock().await;
+        let idle = {
+            let st = self.state.lock().await;
+            st.turns.is_empty() && st.approvals.is_empty()
+        };
+        if idle {
+            self.restart_main().await;
+        }
     }
 
     async fn turn_inner(
@@ -2216,19 +2238,23 @@ impl Bridge {
                 if !valid_chat_id(&chat) {
                     return Err(bad("invalid chatId"));
                 }
-                if open_in_cli_at(&self.presence_dir(), &chat) {
-                    self.state.lock().await.cli_waiters.insert(chat.clone(), Instant::now());
-                    return Err(BridgeError::new("open_in_cli", "the agy CLI has this chat open"));
-                }
-                let (running_here, on_desktop, seen_before, others_running) = {
-                    let st = self.state.lock().await;
+                let (ext_locked, running_here, on_desktop, seen_before, others_running) = {
+                    let mut st = self.state.lock().await;
+                    let ext = st.is_open_externally(&chat, &self.presence_dir());
+                    if ext {
+                        st.cli_waiters.insert(chat.clone(), Instant::now());
+                    }
                     (
+                        ext,
                         st.turns.contains_key(&chat),
                         st.desktop.contains(&chat),
                         st.loaded.get(&chat).copied(),
                         !st.turns.is_empty(),
                     )
                 };
+                if ext_locked {
+                    return Err(BridgeError::new("open_in_cli", "the agy CLI or Antigravity desktop has this chat open"));
+                }
                 if running_here {
                     return Err(BridgeError::new("busy", "a turn is already running in this chat"));
                 }
@@ -2539,6 +2565,26 @@ mod tests {
         }
         assert!(!valid_chat_id(&"x".repeat(129)));
         assert!(valid_chat_id("Zz-09"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn loaded_chat_is_not_reported_open_in_cli() {
+        let dir = scratch("loaded-lock");
+        let file = dir.join("abc-123.lock");
+        fs::write(&file, b"").unwrap();
+        let holder = File::open(&file).unwrap();
+        holder.lock().unwrap();
+        let mut st = State::default();
+        assert_eq!(st.chat_state("abc-123", &dir), "open_in_cli");
+        st.loaded.insert("abc-123".into(), 0);
+        assert_eq!(st.chat_state("abc-123", &dir), "idle");
+        st.turns.insert(
+            "abc-123".into(),
+            Turn { conv: Conversation::default(), tx: None, replaying: false, stopped: false },
+        );
+        assert_eq!(st.chat_state("abc-123", &dir), "running");
+        holder.unlock().unwrap();
         let _ = fs::remove_dir_all(&dir);
     }
 
